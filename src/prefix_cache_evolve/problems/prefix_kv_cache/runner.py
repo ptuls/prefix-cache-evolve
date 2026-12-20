@@ -61,6 +61,7 @@ from .configuration import (
 from .incumbents import build_current_incumbent as build_candidate
 from .incumbents.registry import current_incumbent, incumbent_record
 from .reproducibility import (
+    LEGACY_MANIFEST_SCHEMA,
     build_workload_manifest,
     file_sha256,
     request_stream_sha256,
@@ -686,7 +687,12 @@ def write_workload_manifest_report(
                 "workload manifest reference must declare distinct known splits"
             )
         splits = tuple(reference_splits)
-    payload = build_workload_manifest(config, splits=splits)
+    payload = build_workload_manifest(
+        config,
+        splits=splits,
+        legacy_v1=stable_reference is not None
+        and stable_reference["schema"] == LEGACY_MANIFEST_SCHEMA,
+    )
     if stable_reference is not None:
         if stable_workload_manifest_payload(payload) != stable_reference:
             raise click.ClickException(

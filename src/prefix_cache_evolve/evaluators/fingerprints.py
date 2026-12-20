@@ -24,7 +24,7 @@ def canonical_json(payload: object) -> bytes:
     ).encode("utf-8")
 
 
-def request_stream_sha256(requests: Iterable[Any]) -> str:
+def request_stream_sha256(requests: Iterable[Any], *, legacy_v1: bool = False) -> str:
     """Return a stable hash of all simulator-relevant request fields."""
     digest = hashlib.sha256()
     for request in requests:
@@ -40,6 +40,8 @@ def request_stream_sha256(requests: Iterable[Any]) -> str:
             "arrival_step": request.arrival_step,
             "prompt_tokens": list(request.prompt_tokens or request.info.prompt_tokens),
         }
+        if not legacy_v1:
+            payload["prompt_token_roles"] = request.prompt_token_roles
         digest.update(canonical_json(payload))
         digest.update(b"\n")
     return digest.hexdigest()
@@ -53,6 +55,7 @@ def request_stream_fingerprint_record(
     base_seed: int,
     seed_offset: int,
     actual_seed: int,
+    legacy_v1: bool = False,
 ) -> dict[str, Any]:
     """Return the canonical manifest entry for one ordered request stream."""
     request_tuple = tuple(requests)
@@ -60,14 +63,14 @@ def request_stream_fingerprint_record(
         index if request.arrival_step is None else request.arrival_step
         for index, request in enumerate(request_tuple)
     ]
-    return {
+    record: dict[str, Any] = {
         "split": split,
         "family": family,
         "base_seed": base_seed,
         "seed_offset": seed_offset,
         "actual_seed": actual_seed,
         "request_count": len(request_tuple),
-        "request_stream_sha256": request_stream_sha256(request_tuple),
+        "request_stream_sha256": request_stream_sha256(request_tuple, legacy_v1=legacy_v1),
         "total_prompt_tokens": sum(request.info.prompt_length for request in request_tuple),
         "total_output_tokens": sum(request.true_output_length for request in request_tuple),
         "unique_prompt_count": len(
@@ -78,6 +81,9 @@ def request_stream_fingerprint_record(
             sorted(Counter(request.info.request_type for request in request_tuple).items())
         ),
     }
+    if not legacy_v1:
+        record["request_stream_schema"] = "prefix-kv-cache-request-stream-v2"
+    return record
 
 
 def panel_sha256(

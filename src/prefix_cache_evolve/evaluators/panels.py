@@ -30,7 +30,7 @@ class PreparedWorkload:
         """Return the synthetic generator seed, or zero for a fixed trace."""
         return self.base_seed + self.seed_offset
 
-    def fingerprint(self) -> dict[str, object]:
+    def fingerprint(self, *, legacy_v1: bool = False) -> dict[str, object]:
         """Describe the request stream and any pinned trace provenance."""
         record = request_stream_fingerprint_record(
             self.requests,
@@ -39,6 +39,7 @@ class PreparedWorkload:
             base_seed=self.base_seed,
             seed_offset=self.seed_offset,
             actual_seed=self.actual_seed,
+            legacy_v1=legacy_v1,
         )
         if self.trace is not None:
             record["source"] = {

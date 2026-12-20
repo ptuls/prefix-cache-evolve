@@ -23,14 +23,20 @@ from prefix_cache_evolve.evaluators.panels import (
 from prefix_cache_evolve.evaluators.verifier import require_single_score_identity
 from prefix_cache_evolve.evaluators.workloads import build_workload
 
+LEGACY_MANIFEST_SCHEMA = "prefix-kv-cache-workload-manifest-v1"
+
 
 def build_workload_manifest(
     config: EvaluatorConfig,
     *,
+    legacy_v1: bool = False,
     splits: tuple[str, ...] = ("train", "validation", "probe", "hidden"),
 ) -> dict[str, object]:
     """Fingerprint synthetic and pinned trace streams in an evaluation panel."""
-    streams = [stream.fingerprint() for stream in prepare_workloads(config, splits=splits)]
+    streams = [
+        stream.fingerprint(legacy_v1=legacy_v1)
+        for stream in prepare_workloads(config, splits=splits)
+    ]
 
     evaluation = {
         "verifier_version": config.verifier_version,
@@ -57,7 +63,7 @@ def build_workload_manifest(
         panel_sha=panel_sha,
     )
     manifest_core: dict[str, object] = {
-        "schema": "prefix-kv-cache-workload-manifest-v1",
+        "schema": LEGACY_MANIFEST_SCHEMA if legacy_v1 else "prefix-kv-cache-workload-manifest-v2",
         "verifier_version": config.verifier_version,
         "evaluation_context_sha256": context_sha,
         "panel_sha256": panel_sha,

@@ -110,6 +110,8 @@ class PrefixKVCacheSimulator:
         self._last_evicted_at: dict[int, int] = {}
         self._active_decodes: list[_ActiveDecode] = []
         self._decode_resident_blocks = 0
+        self._decode_peak = 0
+        self._memory_peak = 0
         self._decode_step: int | None = None
         self._recent_admission_pressure: deque[float] = deque(maxlen=_REGIME_WINDOW_REQUESTS)
         self._recent_miss_rates: deque[float] = deque(maxlen=_REGIME_WINDOW_REQUESTS)
@@ -434,6 +436,7 @@ class PrefixKVCacheSimulator:
                         (tokens_hit, request.info.prompt_length, latency)
                     )
                 previous_was_recovery = is_recovery_request
+                self._memory_peak = max(self._memory_peak, self.total_resident_count)
                 decode_start_outcome = self._start_decode(
                     policy,
                     now,
@@ -475,6 +478,17 @@ class PrefixKVCacheSimulator:
                     cumulative_hit_tokens=hit_tokens,
                     cumulative_total_tokens=total_tokens,
                     cumulative_evictions=eviction_count + decode_capacity_outcome.evictions,
+                )
+            # Complete outstanding generations without adding synthetic arrivals.
+            if self._active_decodes:
+                decode_capacity_outcome.merge(
+                    self._advance_decodes(
+                        policy,
+                        max(decode.release_at for decode in self._active_decodes),
+                        future_reuse,
+                        audit_future_reuse,
+                        admission_accounting,
+                    )
                 )
         except InvalidCandidateError as exc:
             return TrialMetrics(
@@ -737,11 +751,11 @@ class PrefixKVCacheSimulator:
                 default=0.0,
             ),
             memory_occupancy_mean=memory_occupancy_mean,
-            memory_occupancy_peak=max(occupancies) if occupancies else 0,
+            memory_occupancy_peak=self._memory_peak,
             prefix_kv_occupancy_mean=prefix_kv_occupancy_mean,
             prefix_kv_occupancy_peak=max(prefix_occupancies) if prefix_occupancies else 0,
             decode_kv_occupancy_mean=decode_kv_occupancy_mean,
-            decode_kv_occupancy_peak=max(decode_occupancies) if decode_occupancies else 0,
+            decode_kv_occupancy_peak=self._decode_peak,
             decode_kv_blocks_requested=decode_capacity_outcome.decode_blocks_requested,
             decode_kv_blocks_allocated=decode_capacity_outcome.decode_blocks_allocated,
             decode_kv_allocation_failure_blocks=(
@@ -1061,6 +1075,8 @@ class PrefixKVCacheSimulator:
         previous_step = self._decode_step
         first_step = now if previous_step is None else previous_step + 1
         for step in range(first_step, now + 1):
+            if not self._active_decodes:
+                break
             self._release_expired(step)
             retained_decodes = []
             for decode in self._active_decodes:
@@ -1168,6 +1184,8 @@ class PrefixKVCacheSimulator:
         overflow = max(0, self.total_resident_count - self.capacity_blocks)
         if overflow:
             self._decode_resident_blocks -= overflow
+        self._decode_peak = max(self._decode_peak, self.decode_resident_count)
+        self._memory_peak = max(self._memory_peak, self.total_resident_count)
         outcome.decode_allocation_failure_blocks = overflow
         outcome.decode_blocks_allocated = requested_blocks - overflow
         return outcome

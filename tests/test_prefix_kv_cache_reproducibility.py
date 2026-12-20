@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,8 @@ from prefix_cache_evolve.evaluators.baselines import baseline_lru_blocks
 from prefix_cache_evolve.evaluators.complexity import scoring_fn_complexity
 from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig
 from prefix_cache_evolve.evaluators.evaluation import PrefixKVCacheEvaluator
+from prefix_cache_evolve.evaluators.fingerprints import request_stream_sha256
+from prefix_cache_evolve.evaluators.panels import prepare_workloads
 from prefix_cache_evolve.evaluators.verifier import VERIFIER_VERSION
 from prefix_cache_evolve.problems.prefix_kv_cache.configuration import load_evaluator_config
 from prefix_cache_evolve.problems.prefix_kv_cache.incumbents.registry import (
@@ -194,11 +197,27 @@ def test_current_incumbent_matches_pinned_benchmark_identity(incumbent_id: str) 
     )
 
     assert result.verifier_version == benchmark["verifier_version"]
-    assert result.panel_sha256 == benchmark["panel_sha256"]
-    assert result.evaluation_context_sha256 == benchmark["evaluation_context_sha256"]
+    splits = tuple(benchmark["splits"])
+    historical = build_workload_manifest(config, splits=splits, legacy_v1=True)
+    assert historical["panel_sha256"] == benchmark["panel_sha256"]
+    assert historical["evaluation_context_sha256"] == benchmark["evaluation_context_sha256"]
+    current = build_workload_manifest(config, splits=splits)
+    assert result.panel_sha256 == current["panel_sha256"]
+    assert result.evaluation_context_sha256 == current["evaluation_context_sha256"]
     assert result.combined_score == benchmark["selection_combined_score"]
     assert (
         result.split_metrics["validation"]["token_hit_rate"]
         == (benchmark["validation_token_hit_rate"])
     )
     assert result.split_metrics["probe"]["token_hit_rate"] == benchmark["probe_token_hit_rate"]
+
+
+def test_request_fingerprint_tracks_role_only_changes() -> None:
+    (stream,) = prepare_workloads(_single_workload_config(), splits=("train",))
+    request = stream.requests[0]
+    system = replace(request, prompt_token_roles=("system",) * request.info.prompt_length)
+    user = replace(request, prompt_token_roles=("user",) * request.info.prompt_length)
+    assert request_stream_sha256([system]) != request_stream_sha256([user])
+    assert request_stream_sha256([system], legacy_v1=True) == request_stream_sha256(
+        [user], legacy_v1=True
+    )

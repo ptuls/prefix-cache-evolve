@@ -7,6 +7,7 @@ import json
 import math
 from dataclasses import replace
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -277,3 +278,30 @@ def test_simulator_invariants_hold_for_generated_request_streams(case) -> None:
         _assert_eviction_invariants(trace)
         _assert_metric_invariants(metrics, capacity)
         assert _serialized_run(metrics, trace) == _serialized_run(replay_metrics, replay_trace)
+
+
+@pytest.mark.parametrize("later_arrival", [False, True])
+@pytest.mark.parametrize("capacity", [2, 8])
+def test_decode_accounting_includes_steps_without_arrivals(capacity, later_arrival):
+    family = "shared_system_prompt"
+    first, second = build_workload(family, request_count=2, block_size_tokens=8, seed=1)
+    requests = [replace(first, true_output_length=31, arrival_step=0)]
+    if later_arrival:
+        requests.append(replace(second, true_output_length=8, arrival_step=5))
+    metrics, trace = _run_simulation(
+        tuple(requests),
+        family=family,
+        block_size=8,
+        seed=1,
+        capacity=capacity,
+        capacity_mode="shared",
+        active_tokens_per_step=8,
+        factory=baseline_no_cache,
+    )
+    assert not metrics.invalid
+    assert len(trace.requests) == len(requests)
+    assert metrics.decode_kv_blocks_requested == 4 + int(later_arrival)
+    assert metrics.decode_kv_blocks_allocated == min(4, capacity) + int(later_arrival)
+    assert metrics.decode_kv_allocation_failure_blocks == max(0, 4 - capacity)
+    assert metrics.decode_kv_occupancy_peak == metrics.memory_occupancy_peak == min(4, capacity)
+    assert metrics.decode_kv_occupancy_mean == 1

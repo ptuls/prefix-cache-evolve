@@ -100,6 +100,17 @@ snapshot history entries carry a three-part identity:
 - `evaluation_context_sha256`: verifier version, normalized evaluator config,
   and panel SHA-256.
 
+New workload manifests use v2 request fingerprints that include per-token
+prompt roles. This changes panel and evaluation context hashes even when
+scores match earlier runs. Passing a v1 manifest to
+`--workload-manifest-reference` reproduces the historical role-blind hashes
+for verification. Use a fresh evaluation of each policy for v2 comparisons.
+
+Shared-capacity trials finish outstanding decodes after the final arrival.
+Allocation and eviction totals include this period. Decode and total memory
+peaks include intermediate allocations, while occupancy means sample each
+request arrival after its initial decode allocation.
+
 Reports reject missing or mixed identities inside an exact comparison.
 Intentional cross-context reports, such as geometry sweeps, record and validate
 one identity per geometry. Historical unstamped runs remain legacy records and

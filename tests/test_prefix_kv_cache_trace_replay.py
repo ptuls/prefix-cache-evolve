@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -292,3 +293,21 @@ def _write_trace(path, records: list[dict]) -> None:
         "".join(json.dumps(record) + "\n" for record in records),
         encoding="utf-8",
     )
+
+
+def test_incremental_trace_tokens_match_original_json_encoding(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    identifiers = ['root"', "雪", "line\nbreak", "a,b"] * 32
+    length = len(identifiers) * 4 - 1
+    record = _record(
+        timestamp_ms=0, prefix_path=identifiers, prompt_length=length, request_type="agent"
+    )
+    _write_trace(path, [record])
+    (request,) = load_anonymized_trace(path, block_size_tokens=4)
+    expected = []
+    for depth in range(1, len(identifiers) + 1):
+        label = json.dumps(identifiers[:depth], separators=(",", ":"), ensure_ascii=True).encode()
+        for index in range(4):
+            digest = hashlib.sha256(label + b":" + str(index).encode()).digest()
+            expected.append(int.from_bytes(digest[:8], "big"))
+    assert request.prompt_tokens == tuple(expected[:length])

@@ -344,20 +344,20 @@ def _prefix_path_tokens(
     if len(prefix_path) != expected_depth:
         raise ValueError("prefix_path depth must equal ceil(prompt_length / block_size_tokens)")
     tokens: list[int] = []
-    for depth in range(1, len(prefix_path) + 1):
-        tokens.extend(_opaque_block_tokens(prefix_path[:depth], block_size_tokens))
-    return tuple(tokens[:prompt_length])
-
-
-def _opaque_block_tokens(path: tuple[str, ...], count: int) -> tuple[int, ...]:
-    label = json.dumps(path, separators=(",", ":"), ensure_ascii=True).encode()
-    return tuple(
-        int.from_bytes(
-            hashlib.sha256(label + b":" + str(index).encode()).digest()[:8],
-            "big",
-        )
-        for index in range(count)
-    )
+    # Copy the running JSON array digest before closing each prefix. This
+    # preserves the original compact JSON bytes, including escaped identifiers.
+    path_digest = hashlib.sha256(b"[")
+    for depth, identifier in enumerate(prefix_path):
+        if depth:
+            path_digest.update(b",")
+        path_digest.update(json.dumps(identifier, ensure_ascii=True).encode("ascii"))
+        block_digest = path_digest.copy()
+        block_digest.update(b"]:")
+        for index in range(min(block_size_tokens, prompt_length - len(tokens))):
+            token_digest = block_digest.copy()
+            token_digest.update(str(index).encode("ascii"))
+            tokens.append(int.from_bytes(token_digest.digest()[:8], "big"))
+    return tuple(tokens)
 
 
 def _stable_int(value: str) -> int:

@@ -46,13 +46,19 @@ conditions; promotion gates do not prove performance in a real serving stack.
 | Owner | Responsibility |
 | --- | --- |
 | `evaluators/contracts.py` | Candidate-visible policy capabilities and observation types. |
-| `evaluators/simulator.py` | Prefix-tree state transitions, resource accounting, diagnostics, and trial measurements. |
-| `evaluators/panels.py`, `workloads.py`, `trace_replay.py` | Deterministic request streams, trace geometry, and panel preparation. |
+| `evaluators/simulator.py`, `cache.py` | The simulator orders policy callbacks and capacity decisions. The prefix tree maintains residency, ancestry, and pins. |
+| `evaluators/decode.py` | Schedule decode growth and release through completion using allocation callbacks supplied by the simulator. |
+| `evaluators/admission.py`, `trial_metrics.py` | Track admission utility and regret, accumulate observations, and finalize trial metrics. |
+| `evaluators/panels.py`, `workloads/`, `trace_replay.py` | Prepare panels and trace geometry. The workload registry dispatches seeded requests to family-specific generators. |
+| `evaluators/identity.py`, `fingerprints.py` | Build panel metadata and compute stream, panel, and evaluation context hashes for evaluation and manifests. |
 | `evaluators/evaluation.py`, `scoring.py` | Trial orchestration, aggregation, and scoring. Evaluation consumes a small `Simulation` protocol. |
 | `evaluators/policy_factory.py` | Factory signature adaptation and composition of fixed admission with candidate eviction. |
 | `problems/prefix_kv_cache/candidate_validation.py`, `candidate_panels.py`, `sandbox.py` | Cache candidate source checks, isolated evaluation, and explicit panel selection. |
 | `workflow/` | Evolution workflow and Levi adaptation, with replaceable runner and reporter capabilities. |
 | `problems/prefix_kv_cache/run_artifacts.py` | Input snapshots, archived alternatives, comparison reports, and specialist adjudication evidence. |
+| `problems/prefix_kv_cache/experiments/` | Run baseline, holdout, replay, manifest, sensitivity, and robustness reports with resolved configurations. |
+| `problems/prefix_kv_cache/surrogate_gates.py`, `promotion.py`, `experiment_reports.py` | Evaluate divergence and promotion criteria, then render evidence. |
+| `tools/paired_statistics.py`, `regret_effects.py`, `rediscovery_inputs.py` | Compute paired statistics and causal effects, and resolve archived inputs. Report modules render the resulting data. |
 | `problems/prefix_kv_cache/runner.py` | Command handling and construction of the services above. |
 
 Core evaluation can be imported without the application, command tools, or
@@ -79,12 +85,15 @@ callers import from the owning modules.
   dependencies of panel and artifact services. Reporting no longer retrieves
   them indirectly from runner globals.
 
-The simulator still contains a substantial request-processing state machine.
-Its accounting and invariants are coupled: splitting it into many small classes
-solely to reduce line count would obscure transitions. The runner also retains
-CLI options and several report commands, and artifact persistence retains
-domain-specific promotion rules. Those are remaining seams to revisit when a
-concrete behavior change or another consumer requires them.
+The simulator owns event order. At each arrival it advances pending decodes,
+releases expired pins, and processes the prompt. After the final arrival it
+drains pending decodes before settling resident admissions and finalizing
+metrics. This keeps decode-only steps out of request-weighted statistics.
+
+When adding a synthetic family, use the supplied random generator and register
+the builder in `evaluators/workloads/registry.py`. Manifest generator metadata
+records the registry source hash and a package hash covering the Python files
+in the workload directory. Stream fingerprints identify the generated data.
 
 ## What can be generalized
 

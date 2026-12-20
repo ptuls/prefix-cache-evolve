@@ -10,15 +10,14 @@ from typing import Any, Mapping
 from prefix_cache_evolve.artifacts import file_sha256 as file_sha256
 from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig
 from prefix_cache_evolve.evaluators.fingerprints import (
-    evaluation_context_sha256,
-    panel_sha256,
+    canonical_sha256,
 )
 from prefix_cache_evolve.evaluators.fingerprints import (
     request_stream_sha256 as request_stream_sha256,
 )
+from prefix_cache_evolve.evaluators.identity import context_hash, workload_panel
 from prefix_cache_evolve.evaluators.panels import (
     prepare_workloads,
-    trace_geometry_overrides,
 )
 from prefix_cache_evolve.evaluators.verifier import require_single_score_identity
 from prefix_cache_evolve.evaluators.workloads import build_workload
@@ -33,35 +32,11 @@ def build_workload_manifest(
     splits: tuple[str, ...] = ("train", "validation", "probe", "hidden"),
 ) -> dict[str, object]:
     """Fingerprint synthetic and pinned trace streams in an evaluation panel."""
-    streams = [
-        stream.fingerprint(legacy_v1=legacy_v1)
-        for stream in prepare_workloads(config, splits=splits)
-    ]
-
-    evaluation = {
-        "verifier_version": config.verifier_version,
-        "splits": list(splits),
-        "capacity_blocks": list(config.effective_capacity_blocks()),
-        "capacity_tokens": list(config.effective_capacity_tokens()),
-        "physical_block_size_tokens": config.block_size_tokens,
-        "workload_token_granularity": config.effective_workload_token_granularity(),
-        "request_count": config.request_count,
-        "base_seeds": list(config.seeds),
-        "family_request_multipliers": dict(sorted(config.family_request_multipliers.items())),
-        "stream_count": len(streams),
-    }
-    geometry_overrides = trace_geometry_overrides(config, splits=splits)
-    if geometry_overrides:
-        evaluation["trace_geometry_overrides"] = geometry_overrides
-    panel_sha = panel_sha256(
-        evaluation={key: value for key, value in evaluation.items() if key != "verifier_version"},
-        streams=streams,
+    panel = workload_panel(
+        config, splits, prepare_workloads(config, splits=splits), legacy_v1=legacy_v1
     )
-    context_sha = evaluation_context_sha256(
-        verifier_version=config.verifier_version,
-        evaluator_config=config.model_dump(mode="json"),
-        panel_sha=panel_sha,
-    )
+    panel_sha = panel.panel_sha256
+    context_sha = context_hash(config, panel_sha)
     manifest_core: dict[str, object] = {
         "schema": LEGACY_MANIFEST_SCHEMA if legacy_v1 else "prefix-kv-cache-workload-manifest-v2",
         "verifier_version": config.verifier_version,
@@ -73,11 +48,12 @@ def build_workload_manifest(
         ),
         "generator": _generator_metadata(),
         "evaluation": {
-            **evaluation,
+            **panel.metadata,
+            "verifier_version": config.verifier_version,
             "evaluation_context_sha256": context_sha,
             "panel_sha256": panel_sha,
         },
-        "streams": streams,
+        "streams": panel.streams,
     }
     return manifest_core
 
@@ -112,4 +88,6 @@ def _generator_metadata() -> dict[str, str]:
     if source_path is not None and source_path.is_file():
         metadata["source_file"] = source_path.name
         metadata["source_sha256"] = file_sha256(source_path)
+        sources = {path.name: file_sha256(path) for path in sorted(source_path.parent.glob("*.py"))}
+        metadata["package_sha256"] = canonical_sha256(sources)
     return metadata

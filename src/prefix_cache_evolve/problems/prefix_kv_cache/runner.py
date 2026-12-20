@@ -7,7 +7,7 @@ import os
 from datetime import datetime
 from functools import partial
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 import click
 
@@ -15,18 +15,13 @@ from prefix_cache_evolve.evaluators.baseline_suite import BASELINE_SUITE_EVALUAT
 from prefix_cache_evolve.evaluators.baseline_suite import select_baselines as _selected_baselines
 from prefix_cache_evolve.evaluators.baselines import BASELINES, REPORTING_BASELINES
 from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig
-from prefix_cache_evolve.evaluators.evaluation import PrefixKVCacheEvaluator
 from prefix_cache_evolve.evaluators.results import EvaluationResult
-from prefix_cache_evolve.evaluators.trace_replay import (
-    calibrate_anonymized_trace,
-    load_anonymized_trace,
+from prefix_cache_evolve.problems.prefix_kv_cache.cli_options import (
+    parse_positive_int_csv,
+    parse_unique_positive_int_csv,
 )
-from prefix_cache_evolve.evaluators.verifier import (
-    require_single_score_identity,
-    require_single_verifier_version,
-)
-from prefix_cache_evolve.problems.prefix_kv_cache.reporting import (
-    baseline_report_command as _baseline_report_command,
+from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
+    evaluation_result_summary as _evaluation_result_summary,
 )
 from prefix_cache_evolve.workflow.config import (
     ConfigLoader,
@@ -40,53 +35,36 @@ from prefix_cache_evolve.workflow.reporting import EvolutionReporter
 
 from . import reporting as baseline_reporting
 from .candidate_panels import (
-    HIDDEN_PANEL,
-    PROBE_PANEL,
     SELECTION_PANEL,
-    VALIDATION_PANEL,
     CandidatePanelBuilder,
     CandidatePolicyValidationError,
 )
 from .candidate_panels import (
     evaluate_candidate_program as _evaluate_candidate_program,
 )
-from .candidate_panels import (
-    evaluate_replay_candidate_program as _evaluate_replay_candidate_program,
-)
 from .configuration import (
     DEFAULT_CONFIG_PATH,
     load_evaluator_config,
     prefix_kv_config_environment,
 )
-from .incumbents import build_current_incumbent as build_candidate
-from .incumbents.registry import current_incumbent, incumbent_record
+from .experiments import baselines as baseline_experiments
+from .experiments import holdout, replay, sensitivity
+from .experiments.baselines import (
+    _baseline_comparison_output_path as _baseline_comparison_output_path,
+)
+from .experiments.inputs import _resolve_candidate_program
+from .experiments.replay import calibrate_trace_report as calibrate_trace_report
+from .experiments.sensitivity import (
+    _score_weight_sensitivity_rows as _score_weight_sensitivity_rows,
+)
+from .incumbents.registry import current_incumbent
 from .reproducibility import (
-    LEGACY_MANIFEST_SCHEMA,
     build_workload_manifest,
-    file_sha256,
-    request_stream_sha256,
-    stable_workload_manifest_payload,
 )
 from .run_artifacts import RunArtifactWriter
 from .run_artifacts import _artifact_manifest_splits as _artifact_manifest_splits
 from .run_artifacts import _persist_behavior_size_frontier as _persist_behavior_size_frontier
 from .sandbox import docker_evaluation_scope
-from .utilities import (
-    capacity_blocks_for_token_tiers as _capacity_blocks_for_token_tiers,
-)
-from .utilities import (
-    evaluation_result_summary as _evaluation_result_summary,
-)
-from .utilities import (
-    format_int_tuple as _format_int_tuple,
-)
-from .utilities import (
-    parse_positive_int_csv,
-    parse_unique_positive_int_csv,
-)
-from .utilities import (
-    write_json as _write_json,
-)
 
 if TYPE_CHECKING:
     from prefix_cache_evolve.workflow.execution import LeviRunner, LeviRunResult
@@ -96,23 +74,15 @@ _DEFAULT_SEED_PATH = current_incumbent("production").source_path
 _EVICTION_SPECIALIST_SEED_PATH = Path(__file__).parent / "seeds" / "eviction_specialist.py"
 DEFAULT_SEED_SOURCE = ProgramSource(_DEFAULT_SEED_PATH.read_text(encoding="utf-8"))
 _EVALUATOR_PATH = Path(__file__).parent / "evaluator.py"
-_COMPACT_SEED_PATH = incumbent_record("historical_compact_20260607").source_path
 _DEFAULT_CONFIG_FILE = str(DEFAULT_CONFIG_PATH)
 _CONFIG_LOADER = ConfigLoader()
 _DEFAULT_CAPACITY_SWEEP_BLOCKS = (24, 48)
 _DEFAULT_BLOCK_SIZE_SWEEP_TOKENS = (8, 16, 32)
-_BLOCK_SIZE_ROBUSTNESS_BASELINES = ("vllm_apc", "tinylfu_lru", "lru")
 _QUICK_REPORT_WARNING = baseline_reporting.QUICK_REPORT_WARNING
+_capacity_blocks_for_token_tiers = sensitivity._capacity_blocks_for_token_tiers
+_evaluate_replay_candidate_program = replay._evaluate_replay_candidate_program
 _baseline_group = baseline_reporting.baseline_group
 write_baseline_comparison_report = baseline_reporting.write_baseline_comparison_report
-_SENSITIVITY_WEIGHTS = (
-    "churn_weight",
-    "underfill_weight",
-    "wasted_admission_weight",
-    "avoidable_eviction_weight",
-    "fairness_weight",
-)
-_SENSITIVITY_FACTORS = (0.0, 0.5, 1.0, 1.5, 2.0)
 
 
 def _build_runner() -> LeviRunner:
@@ -309,72 +279,16 @@ def compare_baselines(
         block_size_tokens=block_size_tokens,
         config_file=config_file,
     )
-    if quick:
-        print(_QUICK_REPORT_WARNING)
-    if candidate_program is None:
-        results = _evaluate_baselines(config, include_reporting=True, baseline_names=baseline_names)
-    else:
-        candidate_path = _resolve_candidate_program(candidate_program)
-        results = _candidate_panel_builder().build_comparison(
-            config,
-            candidate_path,
-            lambda: _evaluate_baselines(
-                config, include_reporting=True, baseline_names=baseline_names
-            ),
-        )
-        report_path = _baseline_comparison_output_path(candidate_path)
-        report_path.parent.mkdir(parents=True, exist_ok=True)
-        write_baseline_comparison_report(
-            report_path,
-            results,
-            candidate_path=candidate_path,
-            command=_baseline_report_command(
-                quick=quick,
-                capacity_sweep_blocks=capacity_sweep_blocks,
-                candidate_program=candidate_program,
-                config_file=config_file,
-                baseline_names=baseline_names,
-            ),
-            quick=quick,
-            config=config,
-        )
-        print(f"baseline_comparison={report_path}")
-    print(
-        "verifier_version="
-        + require_single_score_identity(
-            results.values(),
-            context="baseline console report",
-        ).verifier_version
+    baseline_experiments.compare_baselines(
+        config=config,
+        quick=quick,
+        capacity_sweep_blocks=capacity_sweep_blocks,
+        candidate_program=candidate_program,
+        config_file=config_file,
+        baseline_names=baseline_names,
+        panels=_candidate_panel_builder(),
+        evaluate_baselines=_evaluate_baselines,
     )
-    for name, result in results.items():
-        print(f"{name}: combined_score={result.combined_score:.3f} [{_baseline_group(name)}]")
-        for capacity, metrics in result.capacity_metrics.items():
-            print(
-                "  "
-                f"{capacity}: token_hit_rate={metrics['token_hit_rate']:.3f}, "
-                f"block_hit_rate={metrics['block_hit_rate']:.3f}, "
-                f"churn_per_1k={metrics['cache_churn_per_1k']:.1f}"
-            )
-        for workload, metrics in result.workload_metrics.items():
-            print(
-                "  "
-                f"{workload}: token_hit_rate={metrics['token_hit_rate']:.3f}, "
-                f"block_hit_rate={metrics['block_hit_rate']:.3f}, "
-                f"churn_per_1k={metrics['cache_churn_per_1k']:.1f}"
-            )
-
-
-def _baseline_comparison_output_path(candidate_path: Path) -> Path:
-    """Keep generated reports outside immutable promoted-incumbent bundles."""
-    incumbent_root = _DEFAULT_SEED_PATH.parent.parent.resolve()
-    if candidate_path.resolve().is_relative_to(incumbent_root):
-        return (
-            Path("artifacts")
-            / "prefix_kv_cache_reports"
-            / candidate_path.parent.name
-            / "baseline_comparison.md"
-        )
-    return candidate_path.parent / "baseline_comparison.md"
 
 
 def write_baseline_plots(
@@ -394,8 +308,9 @@ def write_baseline_plots(
         block_size_tokens=block_size_tokens,
         config_file=config_file,
     )
-    results = _evaluate_baselines(config)
-    return baseline_reporting.write_baseline_plot_files(output_dir, results)
+    return baseline_experiments.write_baseline_plots(
+        config=config, output_dir=output_dir, evaluate_baselines=_evaluate_baselines
+    )
 
 
 def save_run_artifacts(
@@ -455,27 +370,13 @@ def hidden_report(
         block_size_tokens=block_size_tokens,
         config_file=config_file,
     )
-    if candidate_program is None:
-        print("default_candidate:")
-        champion = PrefixKVCacheEvaluator(config, splits=HIDDEN_PANEL.splits)(build_candidate)
-    else:
-        candidate_path = _resolve_candidate_program(candidate_program)
-        print(f"candidate={candidate_path}")
-        champion = _candidate_panel_builder().evaluate(
-            config,
-            candidate_path,
-            panel=HIDDEN_PANEL,
-        )
-    print(f"verifier_version={champion.verifier_version}")
-    print(f"  combined_score={champion.combined_score:.3f}")
-    results = _evaluate_baselines(
-        config,
-        include_reporting=True,
-        splits=HIDDEN_PANEL.splits,
+    holdout.hidden_report(
+        config=config,
+        candidate_program=candidate_program,
         baseline_names=baseline_names,
+        panels=_candidate_panel_builder(),
+        evaluate_baselines=_evaluate_baselines,
     )
-    for name, result in results.items():
-        print(f"{name}: combined_score={result.combined_score:.3f}")
 
 
 def probe_report(
@@ -497,69 +398,14 @@ def probe_report(
         block_size_tokens=block_size_tokens,
         config_file=config_file,
     )
-    candidate_path = _resolve_candidate_program(candidate_program or _COMPACT_SEED_PATH)
-    results = _candidate_panel_builder().build_comparison(
-        config,
-        candidate_path,
-        lambda: _evaluate_baselines(
-            config,
-            include_reporting=True,
-            splits=PROBE_PANEL.splits,
-            baseline_names=baseline_names,
-        ),
-        panel=PROBE_PANEL,
+    return holdout.probe_report(
+        config=config,
+        output_path=output_path,
+        candidate_program=candidate_program,
+        baseline_names=baseline_names,
+        panels=_candidate_panel_builder(),
+        evaluate_baselines=_evaluate_baselines,
     )
-    identity = require_single_score_identity(
-        results.values(),
-        context="structure probe report",
-    )
-    payload = {
-        "schema": "prefix-kv-cache-structure-probe-v1",
-        "verifier_version": identity.verifier_version,
-        "evaluation_context_sha256": identity.evaluation_context_sha256,
-        "panel_sha256": identity.panel_sha256,
-        "candidate": str(candidate_path),
-        "selection_score_excludes_probe": True,
-        "results": {name: _evaluation_result_summary(result) for name, result in results.items()},
-    }
-    _write_json(output_path, payload)
-    print(f"structure_probe={output_path}")
-    for name, result in sorted(
-        results.items(), key=lambda item: item[1].combined_score, reverse=True
-    ):
-        print(f"{name}: probe_combined_score={result.combined_score:.3f}")
-        for workload, metrics in result.workload_metrics.items():
-            print(
-                f"  {workload}: token_hit_rate={metrics['token_hit_rate']:.3f}, "
-                f"block_hit_rate={metrics['block_hit_rate']:.3f}, "
-                f"churn_per_1k={metrics['cache_churn_per_1k']:.1f}"
-            )
-    return payload
-
-
-def calibrate_trace_report(
-    trace_path: Path,
-    *,
-    output_path: Path,
-    arrival_bucket_ms: int,
-    request_limit: int | None,
-) -> dict[str, Any]:
-    """Write production-trace calibration targets without loading prompt content."""
-    calibration = {
-        **calibrate_anonymized_trace(
-            trace_path,
-            arrival_bucket_ms=arrival_bucket_ms,
-            request_limit=request_limit,
-        ),
-        "trace_path": str(trace_path),
-        "trace_sha256": file_sha256(trace_path),
-        "request_limit": request_limit,
-    }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    _write_json(output_path, calibration)
-    print(f"trace_calibration={output_path}")
-    print(json.dumps(calibration, indent=2, sort_keys=True))
-    return calibration
 
 
 def replay_trace_report(
@@ -587,66 +433,16 @@ def replay_trace_report(
         block_size_tokens=block_size_tokens,
         config_file=config_file,
     )
-    if candidate_program is not None and config.sandbox_image:
-        raise ValueError(
-            "sandboxed source evaluation requires a configured panel; "
-            "prepare trace_workloads and use --baseline-report"
-        )
-    requests = load_anonymized_trace(
-        trace_path,
-        block_size_tokens=config.block_size_tokens,
+    return replay.replay_trace_report(
+        config=config,
+        trace_path=trace_path,
+        output_path=output_path,
+        candidate_program=candidate_program,
         arrival_bucket_ms=arrival_bucket_ms,
         request_limit=request_limit,
+        selected_names=selected_names,
+        suite=BASELINE_SUITE_EVALUATOR,
     )
-    results = {}
-    for name in selected_names:
-        print(f"replaying_policy={name} requests={len(requests)}", flush=True)
-        results.update(
-            BASELINE_SUITE_EVALUATOR.evaluate_requests(config, {name: BASELINES[name]}, requests)
-        )
-    if candidate_program is not None:
-        candidate_path = _resolve_candidate_program(candidate_program)
-        print(f"replaying_policy=candidate requests={len(requests)}", flush=True)
-        results = {
-            "candidate": _evaluate_replay_candidate_program(
-                config,
-                candidate_path,
-                requests,
-            ),
-            **results,
-        }
-    identity = require_single_score_identity(
-        results.values(),
-        context="trace replay report",
-    )
-    payload = {
-        "schema": "prefix-kv-cache-trace-replay-v1",
-        "verifier_version": identity.verifier_version,
-        "evaluation_context_sha256": identity.evaluation_context_sha256,
-        "panel_sha256": identity.panel_sha256,
-        "trace_path": str(trace_path),
-        "trace_sha256": file_sha256(trace_path),
-        "request_stream_sha256": request_stream_sha256(requests),
-        "request_count": len(requests),
-        "request_limit": request_limit,
-        "arrival_bucket_ms": arrival_bucket_ms,
-        "block_size_tokens": config.block_size_tokens,
-        "capacity_blocks": list(config.effective_capacity_blocks()),
-        "results": {name: _evaluation_result_summary(result) for name, result in results.items()},
-    }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    _write_json(output_path, payload)
-    print(f"trace_replay={output_path}")
-    for name, result in sorted(
-        results.items(), key=lambda item: item[1].combined_score, reverse=True
-    ):
-        metrics = result.split_metrics["validation"]
-        print(
-            f"{name}: combined_score={result.combined_score:.3f}, "
-            f"token_hit_rate={float(metrics['token_hit_rate']):.3f}, "
-            f"churn_per_1k={float(metrics['cache_churn_per_1k']):.1f}"
-        )
-    return payload
 
 
 def write_workload_manifest_report(
@@ -667,43 +463,12 @@ def write_workload_manifest_report(
         block_size_tokens=block_size_tokens,
         config_file=config_file,
     )
-    splits = _artifact_manifest_splits(config)
-    stable_reference = None
-    if reference_path is not None:
-        reference = json.loads(reference_path.read_text(encoding="utf-8"))
-        if not isinstance(reference, dict):
-            raise click.ClickException("workload manifest reference must be a JSON object")
-        stable_reference = stable_workload_manifest_payload(reference)
-        reference_splits = stable_reference["evaluation"].get("splits")
-        if (
-            not isinstance(reference_splits, list)
-            or any(
-                split not in ("train", "validation", "probe", "hidden")
-                for split in reference_splits
-            )
-            or len(set(reference_splits)) != len(reference_splits)
-        ):
-            raise click.ClickException(
-                "workload manifest reference must declare distinct known splits"
-            )
-        splits = tuple(reference_splits)
-    payload = build_workload_manifest(
-        config,
-        splits=splits,
-        legacy_v1=stable_reference is not None
-        and stable_reference["schema"] == LEGACY_MANIFEST_SCHEMA,
-    )
-    if stable_reference is not None:
-        if stable_workload_manifest_payload(payload) != stable_reference:
-            raise click.ClickException(
-                f"workload manifest differs from stable reference fields in {reference_path}"
-            )
-    _write_json(output_path, payload)
-    print(f"workload_manifest={output_path}")
-    print(f"panel_sha256={payload['panel_sha256']}")
-    if reference_path is not None:
-        print(f"workload_manifest_reference=verified:{reference_path}")
-    return payload
+    try:
+        return replay.write_workload_manifest_report(
+            config=config, output_path=output_path, reference_path=reference_path
+        )
+    except replay.ManifestReferenceError as exc:
+        raise click.ClickException(str(exc)) from exc
 
 
 def write_score_weight_sensitivity_report(
@@ -723,44 +488,13 @@ def write_score_weight_sensitivity_report(
         block_size_tokens=block_size_tokens,
         config_file=config_file,
     )
-    candidate_path = _resolve_candidate_program(candidate_program)
-    results = _candidate_panel_builder().build_comparison(
-        config,
-        candidate_path,
-        lambda: _evaluate_baselines(config),
+    return sensitivity.write_score_weight_sensitivity_report(
+        config=config,
+        output_path=output_path,
+        candidate_program=candidate_program,
+        panels=_candidate_panel_builder(),
+        evaluate_baselines=_evaluate_baselines,
     )
-    verifier_version = require_single_score_identity(
-        results.values(),
-        context="score-weight sensitivity report",
-    ).verifier_version
-    rows = _score_weight_sensitivity_rows(results, config)
-    lines = [
-        "# Prefix KV-Cache Score-Weight Sensitivity",
-        "",
-        f"Candidate: `{candidate_path}`",
-        "",
-        f"Verifier: `{verifier_version}`",
-        "",
-        (
-            "Each row rescales one score weight while holding all simulator trials "
-            "and other weights fixed. This isolates objective sensitivity from "
-            "workload randomness."
-        ),
-        "",
-        "| Weight | Base | Factor | Candidate score | Candidate rank | Best policy |",
-        "|---|---:|---:|---:|---:|---|",
-    ]
-    for row in rows:
-        lines.append(
-            f"| `{row['weight']}` | {row['base_value']:.4g} | "
-            f"{row['factor']:.1f} | {row['candidate_score']:.3f} | "
-            f"{row['candidate_rank']} | `{row['best_policy']}` |"
-        )
-    lines.append("")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\n".join(lines), encoding="utf-8")
-    print(f"score_weight_sensitivity={output_path}")
-    return output_path
 
 
 def write_block_size_robustness_report(
@@ -780,205 +514,15 @@ def write_block_size_robustness_report(
         block_size_tokens=None,
         config_file=config_file,
     )
-    candidate_path = _resolve_candidate_program(candidate_program or _DEFAULT_SEED_PATH)
-    capacity_tokens = base.effective_capacity_tokens()
-    rows = []
-    panel_builder = _candidate_panel_builder()
-    for block_size_tokens in block_sizes:
-        capacity_blocks = _capacity_blocks_for_token_tiers(
-            capacity_tokens,
-            block_size_tokens=block_size_tokens,
-        )
-        config = base.with_updates(
-            capacity_blocks=capacity_blocks[0],
-            capacity_sweep_blocks=capacity_blocks,
-            block_size_tokens=block_size_tokens,
-        )
-        results = panel_builder.build_comparison(
-            config,
-            candidate_path,
-            lambda: BASELINE_SUITE_EVALUATOR.evaluate(
-                config,
-                {name: BASELINES[name] for name in _BLOCK_SIZE_ROBUSTNESS_BASELINES},
-                splits=VALIDATION_PANEL.splits,
-            ),
-            panel=VALIDATION_PANEL,
-        )
-        for name, result in results.items():
-            validation = result.split_metrics["validation"]
-            complexity_cost = float(result.score_breakdown.get("complexity_cost", 0.0))
-            rows.append(
-                {
-                    "verifier_version": result.verifier_version,
-                    "evaluation_context_sha256": result.evaluation_context_sha256,
-                    "panel_sha256": result.panel_sha256,
-                    "block_size_tokens": block_size_tokens,
-                    "capacity_blocks": capacity_blocks,
-                    "capacity_tokens": capacity_tokens,
-                    "policy": name,
-                    "combined_score": result.combined_score,
-                    "raw_score_before_complexity": result.combined_score + complexity_cost,
-                    "complexity_cost": complexity_cost,
-                    "token_hit_rate": float(validation["token_hit_rate"]),
-                    "block_hit_rate": float(validation["block_hit_rate"]),
-                    "worst_quarter_token_hit_rate": float(
-                        validation["worst_quarter_token_hit_rate"]
-                    ),
-                    "policy_underfill_rate": float(validation["policy_underfill_rate"]),
-                    "cache_churn_per_1k": float(validation["cache_churn_per_1k"]),
-                }
-            )
-
-    verifier_version = require_single_verifier_version(
-        rows,
-        context="block-size robustness report",
+    return sensitivity.write_block_size_robustness_report(
+        base=base,
+        output_path=output_path,
+        candidate_program=candidate_program,
+        quick=quick,
+        block_sizes=block_sizes,
+        panels=_candidate_panel_builder(),
+        suite=BASELINE_SUITE_EVALUATOR,
     )
-    identities = {
-        block_size: require_single_score_identity(
-            (row for row in rows if row["block_size_tokens"] == block_size),
-            context=f"block-size robustness {block_size}-token comparison",
-        )
-        for block_size in block_sizes
-    }
-    lines = [
-        "# Prefix KV-Cache Block-Size Robustness",
-        "",
-        f"Candidate: `{candidate_path}`",
-        "",
-        f"Verifier: `{verifier_version}`",
-        "",
-        "Evaluation contexts: "
-        + ", ".join(
-            f"`{block_size}={identity.evaluation_context_sha256}`"
-            for block_size, identity in identities.items()
-        ),
-        "",
-        "Panels: "
-        + ", ".join(
-            f"`{block_size}={identity.panel_sha256}`" for block_size, identity in identities.items()
-        ),
-        "",
-        (
-            "Each block size replays identical synthetic token streams and preserves "
-            "the same cache-capacity tiers in tokens. The production-oriented primary "
-            f"setting is `{base.block_size_tokens}` tokens per block."
-        ),
-        "",
-        (
-            f"Canonical workload token granularity: "
-            f"`{base.effective_workload_token_granularity()}`. "
-            f"Capacity tiers: `{capacity_tokens}` tokens."
-        ),
-        "",
-    ]
-    if quick:
-        lines.extend([f"> **{_QUICK_REPORT_WARNING}**", ""])
-    lines.extend(
-        [
-            "## Candidate Summary",
-            "",
-            "| Block size | Candidate score | Raw before complexity | Complexity cost | "
-            "Rank | Best policy | Gap to best | Validation token hit | Churn per 1k |",
-            "|---:|---:|---:|---:|---:|---|---:|---:|---:|",
-        ]
-    )
-    for block_size_tokens in block_sizes:
-        block_rows = [row for row in rows if row["block_size_tokens"] == block_size_tokens]
-        ranked = sorted(
-            block_rows,
-            key=lambda row: cast(float, row["combined_score"]),
-            reverse=True,
-        )
-        candidate = next(row for row in block_rows if row["policy"] == "candidate")
-        candidate_rank = next(
-            rank for rank, row in enumerate(ranked, start=1) if row["policy"] == "candidate"
-        )
-        best = ranked[0]
-        candidate_score = cast(float, candidate["combined_score"])
-        best_score = cast(float, best["combined_score"])
-        lines.append(
-            f"| {block_size_tokens} | {candidate_score:.3f} | "
-            f"{candidate['raw_score_before_complexity']:.3f} | "
-            f"{candidate['complexity_cost']:.3f} | "
-            f"{candidate_rank} / {len(ranked)} | `{best['policy']}` | "
-            f"{candidate_score - best_score:.3f} | "
-            f"{candidate['token_hit_rate']:.3f} | "
-            f"{candidate['cache_churn_per_1k']:.1f} |"
-        )
-    lines.extend(
-        [
-            "",
-            "## Detailed Results",
-            "",
-            "| Block size | Capacity blocks | Capacity tokens | Policy | Score | "
-            "Raw before complexity | Complexity cost | Validation token hit | "
-            "Validation block hit | Worst-quarter hit | Policy underfill | Churn per 1k |",
-            "|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-        ]
-    )
-    for row in rows:
-        lines.append(
-            f"| {row['block_size_tokens']} | "
-            f"{_format_int_tuple(cast(tuple[int, ...], row['capacity_blocks']))} | "
-            f"{_format_int_tuple(cast(tuple[int, ...], row['capacity_tokens']))} | "
-            f"`{row['policy']}` | {row['combined_score']:.3f} | "
-            f"{row['raw_score_before_complexity']:.3f} | "
-            f"{row['complexity_cost']:.3f} | "
-            f"{row['token_hit_rate']:.3f} | {row['block_hit_rate']:.3f} | "
-            f"{row['worst_quarter_token_hit_rate']:.3f} | "
-            f"{row['policy_underfill_rate']:.3f} | "
-            f"{row['cache_churn_per_1k']:.1f} |"
-        )
-    lines.append("")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\n".join(lines), encoding="utf-8")
-    print(f"block_size_robustness={output_path}")
-    return output_path
-
-
-def _score_weight_sensitivity_rows(
-    results: dict[str, EvaluationResult],
-    config: EvaluatorConfig,
-    *,
-    weights: tuple[str, ...] = _SENSITIVITY_WEIGHTS,
-    factors: tuple[float, ...] = _SENSITIVITY_FACTORS,
-) -> list[dict[str, Any]]:
-    """Rescore fixed trials over one-at-a-time score-weight perturbations."""
-    rows = []
-    for weight in weights:
-        base_value = float(getattr(config, weight))
-        for factor in factors:
-            variant = config.with_updates(**{weight: base_value * factor})
-            rescored_results = {}
-            for name, result in results.items():
-                complexity = int(result.candidate_metadata.get("scoring_fn_complexity", 0))
-                rescored_results[name] = PrefixKVCacheEvaluator(variant).rescore_trials(
-                    result.trials,
-                    scoring_fn_complexity=complexity,
-                )
-            identity = require_single_score_identity(
-                rescored_results.values(),
-                context=f"score-weight sensitivity {weight} x {factor}",
-            )
-            rescored = {name: result.combined_score for name, result in rescored_results.items()}
-            ranking = sorted(rescored, key=lambda name: rescored[name], reverse=True)
-            rows.append(
-                {
-                    "verifier_version": identity.verifier_version,
-                    "evaluation_context_sha256": identity.evaluation_context_sha256,
-                    "panel_sha256": identity.panel_sha256,
-                    "weight": weight,
-                    "base_value": base_value,
-                    "factor": factor,
-                    "candidate_score": rescored.get("candidate", float("nan")),
-                    "candidate_rank": (
-                        ranking.index("candidate") + 1 if "candidate" in ranking else 0
-                    ),
-                    "best_policy": ranking[0],
-                    "scores": rescored,
-                }
-            )
-    return rows
 
 
 @click.command()
@@ -1347,14 +891,6 @@ def _baseline_report_headline(
 ) -> str:
     """Compatibility wrapper for the extracted report renderer."""
     return baseline_reporting.baseline_report_headline(ranked)
-
-
-def _resolve_candidate_program(path: Path) -> Path:
-    if path.is_dir():
-        path = path / "best_program.py"
-    if not path.exists():
-        raise FileNotFoundError(f"candidate program {path} does not exist")
-    return path
 
 
 if __name__ == "__main__":

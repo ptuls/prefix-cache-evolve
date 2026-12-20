@@ -9,15 +9,10 @@ from typing import Callable, Iterable, Protocol
 from prefix_cache_evolve.evaluators.baselines import baseline_lru_blocks
 from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig
 from prefix_cache_evolve.evaluators.contracts import PrefixKVPolicy
-from prefix_cache_evolve.evaluators.fingerprints import (
-    evaluation_context_sha256,
-    panel_sha256,
-    request_stream_fingerprint_record,
-)
+from prefix_cache_evolve.evaluators.identity import context_hash, request_panel_sha, workload_panel
 from prefix_cache_evolve.evaluators.panels import (
     PreparedWorkload,
     prepare_workloads,
-    trace_geometry_overrides,
 )
 from prefix_cache_evolve.evaluators.policy_factory import FixedAdmissionPolicy, build_policy
 from prefix_cache_evolve.evaluators.results import EvaluationResult, TrialMetrics
@@ -88,10 +83,7 @@ class PrefixKVCacheEvaluator:
         workload_streams: dict[tuple[str, str], list[PreparedWorkload]] = {}
         for stream in prepared:
             workload_streams.setdefault((stream.split, stream.family), []).append(stream)
-        panel_sha = self._workload_panel_sha(
-            self.config.effective_capacity_blocks(),
-            [stream.fingerprint() for stream in prepared],
-        )
+        panel_sha = workload_panel(self.config, self.splits, prepared).panel_sha256
         for streams in workload_streams.values():
             geometries = {(stream.block_size_tokens, stream.capacity_blocks) for stream in streams}
             if len(geometries) != 1:
@@ -131,24 +123,8 @@ class PrefixKVCacheEvaluator:
         """Evaluate a fixed metadata-derived request sequence."""
         factory = factory or baseline_lru_blocks
         request_tuple = tuple(requests)
-        stream = request_stream_fingerprint_record(
-            request_tuple,
-            split=split,
-            family=workload,
-            base_seed=seed,
-            seed_offset=0,
-            actual_seed=seed,
-        )
-        panel_sha = panel_sha256(
-            evaluation=self._panel_evaluation_metadata(
-                self.config.effective_capacity_blocks(),
-                splits=(split,),
-                request_count=len(request_tuple),
-                base_seeds=(seed,),
-                family_request_multipliers={},
-                stream_count=1,
-            ),
-            streams=(stream,),
+        panel_sha = request_panel_sha(
+            self.config, request_tuple, split=split, workload=workload, seed=seed
         )
         trials = [
             self._run_trial(
@@ -185,55 +161,6 @@ class PrefixKVCacheEvaluator:
             scoring_fn_complexity,
             panel_sha=next(iter(panel_shas)),
         )
-
-    def _workload_panel_sha(
-        self,
-        capacity_blocks: tuple[int, ...],
-        streams: list[dict[str, object]],
-    ) -> str:
-        """Return the manifest-compatible hash for the configured workload panel."""
-        return panel_sha256(
-            evaluation=self._panel_evaluation_metadata(
-                capacity_blocks,
-                splits=self.splits,
-                request_count=self.config.request_count,
-                base_seeds=self.config.seeds,
-                family_request_multipliers=dict(
-                    sorted(self.config.family_request_multipliers.items())
-                ),
-                stream_count=len(streams),
-            ),
-            streams=streams,
-        )
-
-    def _panel_evaluation_metadata(
-        self,
-        capacity_blocks: tuple[int, ...],
-        *,
-        splits: tuple[str, ...],
-        request_count: int,
-        base_seeds: tuple[int, ...],
-        family_request_multipliers: dict[str, int],
-        stream_count: int,
-    ) -> dict[str, object]:
-        """Return the canonical panel configuration used by workload manifests."""
-        metadata = {
-            "splits": list(splits),
-            "capacity_blocks": list(capacity_blocks),
-            "capacity_tokens": [
-                capacity * self.config.block_size_tokens for capacity in capacity_blocks
-            ],
-            "physical_block_size_tokens": self.config.block_size_tokens,
-            "workload_token_granularity": (self.config.effective_workload_token_granularity()),
-            "request_count": request_count,
-            "base_seeds": list(base_seeds),
-            "family_request_multipliers": family_request_multipliers,
-            "stream_count": stream_count,
-        }
-        geometry_overrides = trace_geometry_overrides(self.config, splits=splits)
-        if geometry_overrides:
-            metadata["trace_geometry_overrides"] = geometry_overrides
-        return metadata
 
     def _run_trial(
         self,
@@ -333,11 +260,7 @@ class PrefixKVCacheEvaluator:
     ) -> EvaluationResult:
         for trial in trials:
             trial.panel_sha256 = panel_sha
-        context_sha = evaluation_context_sha256(
-            verifier_version=self.config.verifier_version,
-            evaluator_config=self.config.model_dump(mode="json"),
-            panel_sha=panel_sha,
-        )
+        context_sha = context_hash(self.config, panel_sha)
         invalid_fraction = (
             sum(1 for trial in trials if trial.invalid) / len(trials) if trials else 1.0
         )

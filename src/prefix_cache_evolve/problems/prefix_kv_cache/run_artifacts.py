@@ -14,12 +14,52 @@ from typing import Any, Protocol
 
 import yaml
 
+from prefix_cache_evolve.artifacts import write_json as _write_json
 from prefix_cache_evolve.evaluators.baseline_suite import select_baselines as _selected_baselines
 from prefix_cache_evolve.evaluators.baselines import REPORTING_BASELINES
 from prefix_cache_evolve.evaluators.complexity import scoring_fn_complexity
 from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig
 from prefix_cache_evolve.evaluators.results import EvaluationResult
 from prefix_cache_evolve.evaluators.verifier import require_single_score_identity
+from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
+    write_agentic_surrogate_probe_gate_report as _write_agentic_surrogate_probe_gate_report,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
+    write_generated_mutation_report as _write_generated_mutation_report,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
+    write_specialist_promotion_adjudication_report as _write_specialist_report,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
+    write_surrogate_probe_tripwire_report as _write_surrogate_probe_tripwire_report,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.program_sources import (
+    elite_source as _elite_source,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.program_sources import (
+    normalized_source as _normalized_source,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.promotion import (
+    promotion_check as _promotion_check,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.promotion import (
+    promotion_tripwire_check as _promotion_tripwire_check,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.promotion import (
+    raw_selection_improvement as _raw_selection_improvement,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.promotion import (
+    score_non_regression as _score_non_regression,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.promotion import (
+    split_metric_non_regression as _split_metric_non_regression,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.promotion import (
+    workload_metric_non_regression as _workload_metric_non_regression,
+)
+from prefix_cache_evolve.problems.prefix_kv_cache.surrogate_gates import (
+    surrogate_probe_tripwire_suite as _surrogate_probe_tripwire_suite,
+)
 from prefix_cache_evolve.workflow.config import WorkflowFileConfig, load_yaml_document
 
 from .candidate_panels import CandidatePanelBuilder
@@ -28,24 +68,6 @@ from .reporting import baseline_report_command as _baseline_report_command
 from .reporting import write_baseline_comparison_report
 from .reproducibility import build_workload_manifest, file_sha256
 from .specialist import compose_eviction_specialist_source
-from .utilities import elite_source as _elite_source
-from .utilities import normalized_source as _normalized_source
-from .utilities import promotion_check as _promotion_check
-from .utilities import promotion_tripwire_check as _promotion_tripwire_check
-from .utilities import raw_selection_improvement as _raw_selection_improvement
-from .utilities import score_non_regression as _score_non_regression
-from .utilities import split_metric_non_regression as _split_metric_non_regression
-from .utilities import surrogate_probe_tripwire_suite as _surrogate_probe_tripwire_suite
-from .utilities import workload_metric_non_regression as _workload_metric_non_regression
-from .utilities import (
-    write_agentic_surrogate_probe_gate_report as _write_agentic_surrogate_probe_gate_report,
-)
-from .utilities import write_generated_mutation_report as _write_generated_mutation_report
-from .utilities import write_json as _write_json
-from .utilities import write_specialist_promotion_adjudication_report as _write_specialist_report
-from .utilities import (
-    write_surrogate_probe_tripwire_report as _write_surrogate_probe_tripwire_report,
-)
 
 _DEFAULT_CONFIG_FILE = str(DEFAULT_CONFIG_PATH)
 

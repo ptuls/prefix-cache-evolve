@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import math
 from pathlib import Path
 from typing import Any
 
 import click
 
+from prefix_cache_evolve.artifacts import write_json
 from prefix_cache_evolve.problems.prefix_kv_cache.candidate_panels import (
     CandidatePanelBuilder,
     evaluate_candidate_program,
@@ -18,20 +18,26 @@ from prefix_cache_evolve.problems.prefix_kv_cache.configuration import (
     REDISCOVERY_CONFIG_PATH,
     load_evaluator_config,
 )
+from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
+    evaluation_result_summary,
+)
 from prefix_cache_evolve.problems.prefix_kv_cache.incumbents.registry import (
     current_incumbent,
     incumbent_record,
 )
-from prefix_cache_evolve.problems.prefix_kv_cache.utilities import (
+from prefix_cache_evolve.problems.prefix_kv_cache.program_sources import normalized_source
+from prefix_cache_evolve.problems.prefix_kv_cache.surrogate_gates import (
     agentic_surrogate_probe_gate,
-    evaluation_result_summary,
-    normalized_source,
-    write_json,
+)
+from prefix_cache_evolve.tools.rediscovery_inputs import (
+    _read_json,
+    _resolve_run_program,
+    _resolve_run_seed,
 )
 from prefix_cache_evolve.workflow.config import yaml_documents_equal
 
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-_REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+
 _DEFAULT_CONFIG_PATH = REDISCOVERY_CONFIG_PATH
 _DEFAULT_ADJUDICATION_CONFIG_PATH = DEFAULT_CONFIG_PATH
 _DEFAULT_OUTPUT_PATH = Path("artifacts/prefix_kv_cache_rediscovery_analysis.json")
@@ -107,45 +113,6 @@ def _reference_label(source: str) -> str:
         if normalized_source(path.read_text(encoding="utf-8")) == normalized:
             return label
     return "unregistered"
-
-
-def _resolve_run_program(run_dir: Path) -> tuple[Path, str]:
-    """Select the strongest generated mutation when available."""
-    generated = run_dir / "best_generated_mutation.py"
-    if generated.is_file():
-        return generated, "best_generated_mutation"
-    winner = run_dir / "best_program.py"
-    if winner.is_file():
-        return winner, "best_program"
-    raise FileNotFoundError(
-        f"{run_dir} contains neither best_generated_mutation.py nor best_program.py"
-    )
-
-
-def _read_json(path: Path) -> dict[str, Any]:
-    """Read a JSON object when present."""
-    if not path.is_file():
-        return {}
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    return payload if isinstance(payload, dict) else {}
-
-
-def _resolve_run_seed(run_dir: Path, summary: dict[str, Any]) -> Path:
-    """Resolve the exact source used to initialize a saved evolution run."""
-    persisted = run_dir / "seed_program.py"
-    if persisted.is_file():
-        return persisted
-    seed_label = summary.get("seed_program")
-    if isinstance(seed_label, str):
-        path = Path(seed_label)
-        if path.is_file():
-            return path
-        repository_path = _REPOSITORY_ROOT / path
-        if repository_path.is_file():
-            return repository_path
-    raise FileNotFoundError(
-        f"{run_dir} does not contain seed_program.py and its run summary seed is unavailable"
-    )
 
 
 def _evaluate_path(

@@ -12,6 +12,7 @@ import struct
 import tempfile
 from collections import Counter, defaultdict, deque
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -101,7 +102,7 @@ def convert_wildchat_rows(
 
     with tempfile.TemporaryDirectory(prefix="prefix-cache-wildchat-") as temp_dir:
         database_path = Path(temp_dir) / "requests.sqlite3"
-        with sqlite3.connect(database_path) as connection:
+        with closing(sqlite3.connect(database_path)) as connection, connection:
             connection.execute("PRAGMA journal_mode=OFF")
             connection.execute("PRAGMA synchronous=OFF")
             connection.execute(

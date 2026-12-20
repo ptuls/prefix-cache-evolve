@@ -13,6 +13,17 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Protect previously promoted policy bundles
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          git diff --exit-code --no-renames --diff-filter=MDT "$BASE_SHA" HEAD --
+          ':(glob)src/prefix_cache_evolve/problems/prefix_kv_cache/incumbents/*/policy.py'
+          ':(glob)src/prefix_cache_evolve/problems/prefix_kv_cache/incumbents/*/manifest.json'
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -26,6 +37,16 @@ jobs:
 
       - name: Install dependencies
         run: uv sync --frozen --group dev --extra evolution
+
+      - name: Benchmark simulator against the pull request base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir "$RUNNER_TEMP/base"
+          git archive "$BASE_SHA" src | tar -x -C "$RUNNER_TEMP/base"
+          PYTHONPATH="$RUNNER_TEMP/base/src" .venv/bin/python scripts/benchmark_simulator.py --output "$RUNNER_TEMP/base.json"
+          .venv/bin/python scripts/benchmark_simulator.py --reference "$RUNNER_TEMP/base.json"
 
       - name: Check formatting
         run: uv run ruff format --check .
@@ -49,7 +70,7 @@ jobs:
 
       - name: Test
         run: >-
-          uv run pytest -q
+          uv run --frozen --extra evolution pytest -q
           --cov=prefix_cache_evolve
           --cov-report=term-missing
           --cov-fail-under=75
@@ -72,6 +93,12 @@ jobs:
             python-version: "3.13"
           - os: macos-latest
             python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+            extras: "--extra wildchat"
+          - os: ubuntu-latest
+            python-version: "3.13"
+            extras: "--all-extras"
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -86,11 +113,11 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Install core development dependencies
-        run: uv sync --frozen --group dev
+      - name: Install development dependencies and selected extras
+        run: uv sync --frozen --group dev ${{ matrix.extras }}
 
-      - name: Test core package
-        run: uv run pytest -q
+      - name: Test the installed dependency combination
+        run: uv run --no-sync pytest -q
 
   package:
     runs-on: ubuntu-latest

@@ -4,8 +4,10 @@ import json
 import textwrap
 from datetime import UTC, datetime
 from types import SimpleNamespace
+from typing import Annotated, Literal
 
 import pytest
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 
 from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig
 from prefix_cache_evolve.problems.prefix_kv_cache import run_artifacts
@@ -19,6 +21,48 @@ from prefix_cache_evolve.problems.prefix_kv_cache.utilities import (
 )
 from tests.support import report_result as _report_result
 from tests.support import score_identity
+
+_Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class _Identity(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+    verifier_version: str
+    panel_sha256: _Digest
+    evaluation_context_sha256: _Digest
+
+
+class _Stream(BaseModel):
+    model_config = ConfigDict(strict=True)
+    request_stream_schema: Literal["prefix-kv-cache-request-stream-v2"]
+    request_stream_sha256: _Digest
+    split: Literal["train", "validation", "probe", "hidden"]
+    family: str
+    request_count: PositiveInt
+
+
+class _Panel(_Identity):
+    stream_count: PositiveInt
+    capacity_blocks: list[PositiveInt]
+    physical_block_size_tokens: PositiveInt
+
+
+class _Manifest(_Identity):
+    schema_name: Literal["prefix-kv-cache-workload-manifest-v2"] = Field(alias="schema")
+    evaluation: _Panel
+    streams: list[_Stream]
+
+
+class _ManifestLink(_Identity):
+    path: Literal["workload_manifest.json"]
+
+
+class _RunSummary(_Identity):
+    run_id: str
+    iterations: PositiveInt
+    best_score: float
+    total_evaluations: int
+    workload_manifest: _ManifestLink
 
 
 def _decomposition_writer(decompose):
@@ -239,7 +283,8 @@ def test_save_run_artifacts_persists_best_program_and_metadata(tmp_path, monkeyp
         encoding="utf-8"
     )
     workload_manifest = json.loads((run_dir / "workload_manifest.json").read_text(encoding="utf-8"))
-    assert len(workload_manifest["panel_sha256"]) == 64
+    manifest = _Manifest.model_validate(workload_manifest)
+    assert manifest.evaluation.stream_count == len(manifest.streams)
     gate = json.loads((run_dir / "agentic_surrogate_probe_gate.json").read_text(encoding="utf-8"))
     assert gate["status"] == "pass"
     assert gate["checks"]["token_hit_rate"]["absolute_gap"] == pytest.approx(0.10)
@@ -247,6 +292,11 @@ def test_save_run_artifacts_persists_best_program_and_metadata(tmp_path, monkeyp
         encoding="utf-8"
     )
     run_summary = json.loads((run_dir / "run_summary.json").read_text(encoding="utf-8"))
+    summary = _RunSummary.model_validate(run_summary)
+    for key in _Identity.model_fields:
+        assert getattr(summary.workload_manifest, key) == getattr(manifest, key)
+        assert getattr(manifest.evaluation, key) == getattr(manifest, key)
+        assert getattr(summary, key) == result.metrics[key]
     assert run_summary["agentic_surrogate_probe_gate"]["status"] == "pass"
     assert run_summary["surrogate_probe_tripwires"]["status"] == "pass"
     assert run_summary["surrogate_probe_tripwires"]["passed_channels"] == [

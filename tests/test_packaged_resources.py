@@ -33,9 +33,18 @@ def test_core_evaluation_imports_without_application_or_search_dependencies(tmp_
         [
             sys.executable,
             "-c",
-            "import json, sys; "
-            "import prefix_cache_evolve.evaluators.prefix_kv_cache; "
-            "print(json.dumps(sorted(sys.modules)))",
+            """
+import importlib
+import json
+import pkgutil
+import sys
+
+import prefix_cache_evolve.evaluators as core
+
+for module in pkgutil.walk_packages(core.__path__, core.__name__ + "."):
+    importlib.import_module(module.name)
+print(json.dumps(sorted(sys.modules)))
+""",
         ],
         cwd=tmp_path,
         check=True,

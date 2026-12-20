@@ -120,6 +120,31 @@ not add a second domain, generic plugin registry, or new search backend.
 
 ## Preservation and verification
 
+The differential tests replay small generated workloads against
+`tests/reference_cache.py`. The model scans complete token paths to identify
+leaves and schedules each decode block at its first generated token. It covers
+LRU and no-cache policies under both capacity modes.
+
+Run the simulator benchmarks from the repository root.
+
+```bash
+uv run python scripts/benchmark_simulator.py --output /tmp/before.json
+uv run python scripts/benchmark_simulator.py --reference /tmp/before.json
+```
+
+Capture the first report before a change and run the comparison on the same
+machine after the change. Pull requests compare the base and proposed revisions
+on one runner. The initial gate allows a 35% increase in median replay time or
+peak Python allocations per case to accommodate runner variability. It rejects
+comparisons across different request streams.
+
+The benchmark prepares requests before timing, warms each case once, and
+times seven fresh LRU simulations. A separate traced run measures Python
+allocations. Add `--trace PATH --block-size 16` for a metadata trace with
+16-token blocks. Set `--requests` to limit the replay and `--profile PATH`
+to save a separate shared-capacity profile for the trace or synthetic serving
+mix. Inspect the profile with `python -m pstats PATH`.
+
 This refactor preserves policy sources, incumbent bundles, scoring formulas,
 verifier versions, replay semantics, and artifact schemas. Policy code is
 experimental input, so changing its formatting would change complexity and

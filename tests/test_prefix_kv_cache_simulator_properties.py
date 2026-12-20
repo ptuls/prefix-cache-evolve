@@ -6,6 +6,7 @@ import dataclasses
 import json
 import math
 from dataclasses import replace
+from statistics import mean
 
 import pytest
 from hypothesis import given, settings
@@ -15,7 +16,7 @@ from prefix_cache_evolve.evaluators.baselines import (
     baseline_lru_blocks,
     baseline_no_cache,
 )
-from prefix_cache_evolve.evaluators.contracts import PolicyFactory
+from prefix_cache_evolve.evaluators.contracts import PolicyFactory, RequestInfo
 from prefix_cache_evolve.evaluators.results import TrialMetrics
 from prefix_cache_evolve.evaluators.simulator import PrefixKVCacheSimulator
 from prefix_cache_evolve.evaluators.telemetry import (
@@ -23,6 +24,7 @@ from prefix_cache_evolve.evaluators.telemetry import (
     RequestSnapshot,
 )
 from prefix_cache_evolve.evaluators.workloads import WorkloadRequest, build_workload
+from tests.reference_cache import ReferenceCache
 
 _PROPERTY_SETTINGS = settings(max_examples=50, derandomize=True, deadline=None)
 _WORKLOAD_FAMILIES = (
@@ -305,3 +307,87 @@ def test_decode_accounting_includes_steps_without_arrivals(capacity, later_arriv
     assert metrics.decode_kv_allocation_failure_blocks == max(0, 4 - capacity)
     assert metrics.decode_kv_occupancy_peak == metrics.memory_occupancy_peak == min(4, capacity)
     assert metrics.decode_kv_occupancy_mean == 1
+
+
+@st.composite
+def _small_streams(draw):
+    rows = draw(
+        st.lists(
+            st.tuples(
+                st.integers(0, 4),
+                st.integers(0, 1),
+                st.lists(st.integers(0, 2), min_size=1, max_size=10),
+                st.integers(0, 12),
+            ),
+            min_size=2,
+            max_size=12,
+        )
+    )
+    now = 0
+    requests = []
+    for index, (gap, tenant, tokens, output) in enumerate(rows):
+        now += gap
+        info = RequestInfo(index, tenant, None, len(tokens), 0, "test", ())
+        requests.append(WorkloadRequest(info, output, tuple(tokens), arrival_step=now))
+    return tuple(requests)
+
+
+@pytest.mark.parametrize("mode", ["prefix_only", "shared"])
+@pytest.mark.parametrize("factory", [baseline_lru_blocks, baseline_no_cache])
+@settings(max_examples=60, deadline=None, derandomize=True)
+@given(
+    requests=_small_streams(),
+    size=st.integers(1, 4),
+    capacity=st.integers(1, 8),
+    rate=st.integers(1, 6),
+)
+def test_against_reference(mode, factory, requests, size, capacity, rate):
+    metrics, trace = _run_simulation(
+        requests,
+        family="reference",
+        block_size=size,
+        seed=0,
+        capacity=capacity,
+        capacity_mode=mode,
+        active_tokens_per_step=rate,
+        factory=factory,
+    )
+    assert not metrics.invalid
+    model = ReferenceCache(capacity, size, rate, mode == "shared", factory is baseline_lru_blocks)
+    next_step = 0
+    occupancy = []
+    hit_tokens = 0
+    for request, snapshot in zip(requests, trace.requests, strict=True):
+        now = request.arrival_step
+        for step in range(next_step, now + 1):
+            model.advance(step)
+        next_step = now + 1
+        expected = model.request(request)
+        assert (
+            snapshot.matched_blocks,
+            snapshot.hit_tokens,
+            snapshot.admissions,
+            snapshot.bypassed_tokens,
+        ) == expected
+        hit_tokens += expected[1]
+        assert {int(block.block_id, 16): block.active_ref_count for block in snapshot.cache} == {
+            key.identifier: sum(end > now for end in entry.releases)
+            for key, entry in model.cache.items()
+        }
+        assert snapshot.cumulative_evictions == len(model.victims)
+        occupancy.append(len(model.cache) + len(model.decode_releases))
+    for step in sorted(model.demand):
+        model.advance(step)
+    assert [(event.now, event.victim_prefix_hash) for event in trace.evictions] == model.victims
+    assert metrics.eviction_count == len(model.victims)
+    assert metrics.prefill_tokens_saved == hit_tokens
+    assert metrics.recompute_tokens == sum(r.info.prompt_length for r in requests) - hit_tokens
+    assert metrics.memory_occupancy_mean == mean(occupancy)
+    assert metrics.memory_occupancy_peak == model.peak
+    assert metrics.decode_kv_occupancy_peak == model.decode_peak
+    assert metrics.decode_kv_blocks_requested == model.decode_requested
+    assert metrics.decode_kv_blocks_allocated == model.decode_allocated
+    assert (
+        metrics.decode_kv_allocation_failure_blocks
+        == model.decode_requested - model.decode_allocated
+    )

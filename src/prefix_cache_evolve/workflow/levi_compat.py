@@ -25,6 +25,7 @@ class LeviRuntimeSettings:
     """Per-run settings consumed by installed Levi compatibility adapters."""
 
     search_seed: int
+    discovery: bool = False
     preserve_initial_centroids: bool = False
     paradigm_max_tokens: int | None = None
     paradigm_model_names: frozenset[str] = frozenset()
@@ -182,27 +183,33 @@ def _install_code_feedback_adapter() -> None:
             prompt = original(self, parents, **kwargs)
         sections = []
         feedback_lines = [line.strip() for line in feedback or [] if line.strip()]
-        if feedback_lines:
+        runtime = _ACTIVE_RUNTIME.get()
+        if runtime is not None and runtime.settings.discovery:
+            if feedback_lines:
+                sections.append("## Observed outcomes\n" + "\n".join(feedback_lines))
+            sections.append("Return a complete policy. You may replace the entire design.")
+        else:
+            if feedback_lines:
+                sections.append(
+                    "## Evaluator Feedback\n"
+                    "### Failure Cases With Measurements\n"
+                    "Each item is an aggregate from one evaluated workload, not an isolated "
+                    "anecdote. Use its outcome, admission-regret, eviction-regret, and cache-"
+                    "economics measurements to select one causal change. Do not optimize every "
+                    "metric at once or infer access to quarantined probe results.\n"
+                    + "\n".join(f"- {line}" for line in feedback_lines)
+                )
             sections.append(
-                "## Evaluator Feedback\n"
-                "### Failure Cases With Measurements\n"
-                "Each item is an aggregate from one evaluated workload, not an isolated "
-                "anecdote. Use its outcome, admission-regret, eviction-regret, and cache-"
-                "economics measurements to select one causal change. Do not optimize every "
-                "metric at once or infer access to quarantined probe results.\n"
-                + "\n".join(f"- {line}" for line in feedback_lines)
+                "## Preflight Repair Checks\n"
+                "- Keep the documented entry point and produce complete valid Python.\n"
+                "- Use only documented fields and callbacks; remove guessed fallbacks and broad "
+                "exception handlers.\n"
+                "- Keep imports top-level and delete unused imports.\n"
+                "- For an exploration-only over-cap parent, perform the requested dedicated "
+                "simplification mutation: preserve behavior, add nothing, and delete at least the "
+                "reported excess.\n"
+                "- When near a complexity cap, make a net deletion before adding behavior."
             )
-        sections.append(
-            "## Preflight Repair Checks\n"
-            "- Keep the documented entry point and produce complete valid Python.\n"
-            "- Use only documented fields and callbacks; remove guessed fallbacks and broad "
-            "exception handlers.\n"
-            "- Keep imports top-level and delete unused imports.\n"
-            "- For an exploration-only over-cap parent, perform the requested dedicated "
-            "simplification mutation: preserve behavior, add nothing, and delete at least the "
-            "reported excess.\n"
-            "- When near a complexity cap, make a net deletion before adding behavior."
-        )
         section = "\n\n".join(sections)
         output_marker = "\n\n## Output\n"
         if output_marker in prompt:

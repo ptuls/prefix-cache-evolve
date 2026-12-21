@@ -73,11 +73,13 @@ class PrefixTree:
         blocks: list[_BlockState] = []
         tokens = request.prompt_tokens or request.info.prompt_tokens
         hashes = _request_prefix_hashes(request, self.block_size_tokens)
+        known_depth = len(hashes)
         for depth, prefix_hash in enumerate(hashes, start=1):
             start = (depth - 1) * self.block_size_tokens
             chunk = tokens[start : start + self.block_size_tokens]
             parent_hash = blocks[-1].prefix_hash if blocks else None
             if prefix_hash not in self.blocks:
+                known_depth = min(known_depth, depth - 1)
                 self.blocks[prefix_hash] = _BlockState(
                     prefix_hash=prefix_hash,
                     parent_hash=parent_hash,
@@ -94,20 +96,28 @@ class PrefixTree:
                 )
                 if parent_hash is not None:
                     self.blocks[parent_hash].known_children.add(prefix_hash)
-                    ancestor_hash: int | None = parent_hash
-                    while ancestor_hash is not None:
-                        self.descendant_counts[ancestor_hash] = (
-                            self.descendant_counts.get(ancestor_hash, 0) + 1
-                        )
-                        ancestor_hash = self.blocks[ancestor_hash].parent_hash
             block = self.blocks[prefix_hash]
-            self.record_access(block, now)
+            # A chain contributes one access per suffix block to each ancestor.
+            self.subtree_access_counts[prefix_hash] = (
+                self.subtree_access_counts.get(prefix_hash, 0) + len(hashes) - depth + 1
+            )
+            self._observe_gap(block, now)
             blocks.append(block)
+        if known_depth < len(hashes):
+            # All new blocks form a contiguous suffix of this path.
+            for block in blocks[:-1]:
+                added = len(hashes) - max(known_depth, block.depth)
+                key = block.prefix_hash
+                self.descendant_counts[key] = self.descendant_counts.get(key, 0) + added
         return blocks
 
     def record_access(self, block: _BlockState, now: int) -> None:
         """Record online recurrence timing before candidate callbacks fire."""
         self._adjust_subtree_counter(self.subtree_access_counts, block, 1)
+        self._observe_gap(block, now)
+
+    @staticmethod
+    def _observe_gap(block: _BlockState, now: int) -> None:
         previous = block.observed_accessed_at
         block.prev_last_accessed_at = previous
         block.last_access_gap = None if previous is None else max(0, now - previous)

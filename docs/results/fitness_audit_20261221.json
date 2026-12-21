@@ -1,0 +1,698 @@
+{
+  "diagnostic_prior_wildchat": [
+    {
+      "admission": 0.7665903890160183,
+      "bypass": 71378,
+      "case": "winner",
+      "forced": 0,
+      "hit": 0.10997266965168344,
+      "misses": 76529,
+      "score": -24.985694536144045,
+      "seed": 11
+    },
+    {
+      "admission": 0.8980963045912654,
+      "bypass": 53432,
+      "case": "no_depth_threshold",
+      "forced": 572,
+      "hit": 0.22608594522300401,
+      "misses": 66545,
+      "score": 1.621873046935642,
+      "seed": 11
+    },
+    {
+      "admission": 0.8556547619047619,
+      "bypass": 62316,
+      "case": "no_deep_penalty",
+      "forced": 0,
+      "hit": 0.17119264988079316,
+      "misses": 71265,
+      "score": -11.137827213543277,
+      "seed": 11
+    },
+    {
+      "admission": 0.9464285714285714,
+      "bypass": 0,
+      "case": "no_depth_terms",
+      "forced": 43149,
+      "hit": 0.29679595278246207,
+      "misses": 60465,
+      "score": 18.73235319211112,
+      "seed": 11
+    },
+    {
+      "admission": 0.9464285714285714,
+      "bypass": 0,
+      "case": "admit_all",
+      "forced": 43149,
+      "hit": 0.29679595278246207,
+      "misses": 60465,
+      "score": 18.73235319211112,
+      "seed": 11
+    },
+    {
+      "admission": 0.7660550458715596,
+      "bypass": 71378,
+      "case": "winner",
+      "forced": 0,
+      "hit": 0.11015874861894516,
+      "misses": 76513,
+      "score": -24.911772828631364,
+      "seed": 23
+    },
+    {
+      "admission": 0.8978675645342312,
+      "bypass": 53432,
+      "case": "no_depth_threshold",
+      "forced": 572,
+      "hit": 0.22645810315752748,
+      "misses": 66513,
+      "score": 1.6640399533267267,
+      "seed": 23
+    },
+    {
+      "admission": 0.8556547619047619,
+      "bypass": 62316,
+      "case": "no_deep_penalty",
+      "forced": 0,
+      "hit": 0.17119264988079316,
+      "misses": 71265,
+      "score": -11.182026108570904,
+      "seed": 23
+    },
+    {
+      "admission": 0.9464285714285714,
+      "bypass": 0,
+      "case": "no_depth_terms",
+      "forced": 43149,
+      "hit": 0.29679595278246207,
+      "misses": 60465,
+      "score": 18.73235319211112,
+      "seed": 23
+    },
+    {
+      "admission": 0.9464285714285714,
+      "bypass": 0,
+      "case": "admit_all",
+      "forced": 43149,
+      "hit": 0.29679595278246207,
+      "misses": 60465,
+      "score": 18.73235319211112,
+      "seed": 23
+    }
+  ],
+  "results": {
+    "current": {
+      "aggregate": {
+        "churn": 2064.453125,
+        "hit": 0.5135938358625733,
+        "lower_cvar": -0.2663358967998015,
+        "lru_hit": 0.5533335973504865,
+        "savings": -0.03208942114736594,
+        "score": 63.50527256819845,
+        "total_miss_reduction": -0.19411592040409476,
+        "wildchat": 0.10960051171715998
+      },
+      "folds": [
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 11
+        },
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 23
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 11
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 23
+        },
+        {
+          "churn": 414.0625,
+          "domain": "reasoning_burst",
+          "hit": 0.7584081704525445,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1372,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0007283321194464676,
+          "score": 130.96138422800874,
+          "seed": 11
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.4603816335279,
+          "seed": 23
+        },
+        {
+          "churn": 2398.4375,
+          "domain": "wildchat",
+          "hit": 0.10922835378263651,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76593,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.26673282064003967,
+          "score": -25.279229235628694,
+          "seed": 11
+        },
+        {
+          "churn": 2367.1875,
+          "domain": "wildchat",
+          "hit": 0.10997266965168344,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76529,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.2656743570660713,
+          "score": -24.985694536144045,
+          "seed": 23
+        }
+      ],
+      "settings": {
+        "name": "current"
+      }
+    },
+    "cvar": {
+      "aggregate": {
+        "churn": 2082.03125,
+        "hit": 0.5135718249451583,
+        "lower_cvar": -0.2663358967998015,
+        "lru_hit": 0.5533335973504865,
+        "savings": -0.032180462662296745,
+        "score": 63.15039372276159,
+        "total_miss_reduction": -0.19412203563959252,
+        "wildchat": 0.10960051171715998
+      },
+      "folds": [
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 11
+        },
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 23
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 11
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 23
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 11
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 23
+        },
+        {
+          "churn": 2398.4375,
+          "domain": "wildchat",
+          "hit": 0.10922835378263651,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76593,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.26673282064003967,
+          "score": -25.279229235628694,
+          "seed": 11
+        },
+        {
+          "churn": 2367.1875,
+          "domain": "wildchat",
+          "hit": 0.10997266965168344,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76529,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.2656743570660713,
+          "score": -24.985694536144045,
+          "seed": 23
+        }
+      ],
+      "settings": {
+        "name": "cvar",
+        "regression_weight": 1.0,
+        "tail_fraction": 0.2,
+        "tail_weight": 0.4
+      }
+    },
+    "robust-savings": {
+      "aggregate": {
+        "churn": 2082.03125,
+        "hit": 0.5135718249451583,
+        "lower_cvar": -0.2663358967998015,
+        "lru_hit": 0.5533335973504865,
+        "savings": -0.032180462662296745,
+        "score": 63.15039372276159,
+        "total_miss_reduction": -0.19412203563959252,
+        "wildchat": 0.10960051171715998
+      },
+      "folds": [
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 11
+        },
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 23
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 11
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 23
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 11
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 23
+        },
+        {
+          "churn": 2398.4375,
+          "domain": "wildchat",
+          "hit": 0.10922835378263651,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76593,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.26673282064003967,
+          "score": -25.279229235628694,
+          "seed": 11
+        },
+        {
+          "churn": 2367.1875,
+          "domain": "wildchat",
+          "hit": 0.10997266965168344,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76529,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.2656743570660713,
+          "score": -24.985694536144045,
+          "seed": 23
+        }
+      ],
+      "settings": {
+        "baseline": "lru",
+        "name": "robust-savings",
+        "tail_fraction": 0.2
+      }
+    },
+    "savings": {
+      "aggregate": {
+        "churn": 2082.03125,
+        "hit": 0.5135718249451583,
+        "lower_cvar": -0.2663358967998015,
+        "lru_hit": 0.5533335973504865,
+        "savings": -0.032180462662296745,
+        "score": 63.15039372276159,
+        "total_miss_reduction": -0.19412203563959252,
+        "wildchat": 0.10960051171715998
+      },
+      "folds": [
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 11
+        },
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 23
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 11
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 23
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 11
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 23
+        },
+        {
+          "churn": 2398.4375,
+          "domain": "wildchat",
+          "hit": 0.10922835378263651,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76593,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.26673282064003967,
+          "score": -25.279229235628694,
+          "seed": 11
+        },
+        {
+          "churn": 2367.1875,
+          "domain": "wildchat",
+          "hit": 0.10997266965168344,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76529,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.2656743570660713,
+          "score": -24.985694536144045,
+          "seed": 23
+        }
+      ],
+      "settings": {
+        "baseline": "lru",
+        "name": "savings",
+        "tail_fraction": null
+      }
+    },
+    "token-hit": {
+      "aggregate": {
+        "churn": 2082.03125,
+        "hit": 0.5135718249451583,
+        "lower_cvar": -0.2663358967998015,
+        "lru_hit": 0.5533335973504865,
+        "savings": -0.032180462662296745,
+        "score": 63.15039372276159,
+        "total_miss_reduction": -0.19412203563959252,
+        "wildchat": 0.10960051171715998
+      },
+      "folds": [
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 11
+        },
+        {
+          "churn": 4531.25,
+          "domain": "agentic_tool_workflows",
+          "hit": 0.3467236270929511,
+          "lru_hit": 0.34286501757045407,
+          "lru_misses": 19074,
+          "misses": 18962,
+          "panel_sha256": "dce77e62f90e17d9e32994237c9c54aafd28219f780e17c60b930295bb22ba63",
+          "savings": 0.005871867463562965,
+          "score": 22.553598479129498,
+          "seed": 23
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 11
+        },
+        {
+          "churn": 859.375,
+          "domain": "rolling_template_versions",
+          "hit": 0.8397310778572977,
+          "lru_hit": 0.8154413359358057,
+          "lru_misses": 851,
+          "misses": 739,
+          "panel_sha256": "0ad15cbd9d0741dc45e13cac2b7213e3cd002468d222e504cc919fe0ab1c0be4",
+          "savings": 0.13160987074030553,
+          "score": 126.88907074878236,
+          "seed": 23
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 11
+        },
+        {
+          "churn": 554.6875,
+          "domain": "reasoning_burst",
+          "hit": 0.7582320831132242,
+          "lru_hit": 0.7582320831132242,
+          "lru_misses": 1373,
+          "misses": 1373,
+          "panel_sha256": "896dd6622bde3c5ec1f71981b27181774105234b4602409e180b361645baf6b2",
+          "savings": 0.0,
+          "score": 128.2913675490209,
+          "seed": 23
+        },
+        {
+          "churn": 2398.4375,
+          "domain": "wildchat",
+          "hit": 0.10922835378263651,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76593,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.26673282064003967,
+          "score": -25.279229235628694,
+          "seed": 11
+        },
+        {
+          "churn": 2367.1875,
+          "domain": "wildchat",
+          "hit": 0.10997266965168344,
+          "lru_hit": 0.29679595278246207,
+          "lru_misses": 60465,
+          "misses": 76529,
+          "panel_sha256": "771854d2e7525458a1a1137f80534b68f577081e7c5fc49c9fbc4e6f7ef12ee3",
+          "savings": -0.2656743570660713,
+          "score": -24.985694536144045,
+          "seed": 23
+        }
+      ],
+      "settings": {
+        "name": "token-hit"
+      }
+    }
+  },
+  "settings": {
+    "block_size": 16,
+    "budget": 8,
+    "capacity_tokens": 512,
+    "requests": 128,
+    "scope": "Development only. WildChat informed the depth-neutral starting candidate.",
+    "search_seeds": [
+      11,
+      23
+    ],
+    "synthetic_seed_after_offset": 1037,
+    "traces": {
+      "wildchat": {
+        "block_size_tokens": 16,
+        "requests": 128,
+        "sha256": "ba7b637d3f3c48305f7a4908dc87ff6008e277ed4f9940e6d03e874f7f10bb6c"
+      }
+    },
+    "workload_seed": 37
+  }
+}

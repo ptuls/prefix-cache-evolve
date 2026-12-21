@@ -193,7 +193,9 @@ class EvaluatorConfig(BaseModel):
     )
     fixed_admission_policy: str | None = None
     candidate_policy_surface: Literal["full", "eviction_only"] = "full"
-    search_score_mode: Literal["combined", "raw_before_complexity", "robust_min"] = "combined"
+    search_score_mode: Literal[
+        "combined", "raw_before_complexity", "robust_min", "robust_savings"
+    ] = "combined"
     search_guidance_families: tuple[str, ...] = ()
     reject_unsupported_source_patterns: bool = False
 

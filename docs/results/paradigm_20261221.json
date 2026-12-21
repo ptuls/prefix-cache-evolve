@@ -1,0 +1,149 @@
+{
+  "config": "configs/prefix_kv_cache_paradigm.yaml",
+  "source": "src/prefix_cache_evolve/problems/prefix_kv_cache/seeds/shadow_experts.py",
+  "origin": "Handwritten. Offline Levi integration used fixed responses and recorded a paradigm shift at evaluation 12.",
+  "units": "Savings and combined_score are fractions relative to LRU. charged_combined_score uses verifier points.",
+  "parameter": "TUNE_RETENTION",
+  "selection": {
+    "seeds": [
+      11,
+      23,
+      37
+    ],
+    "scenarios": 54,
+    "verifier_version": "1.0.0",
+    "evaluation_context_sha256": "56113b37be3fb6c0e1527d5bbbb6ce40072cf682aeb8e97254a27b3e861c117c",
+    "panel_sha256": "0f60c6ed8ff45f3b5de2414ea790cc2d3d75769ca72190642ab704888b36b66e",
+    "controls": {
+      "minimal_lru": {
+        "mean_savings": 0.0,
+        "lower_cvar_savings": 0.0,
+        "combined_score": 0.0,
+        "charged_combined_score": 72.22835444979478
+      },
+      "structured_seed": {
+        "mean_savings": -0.054290186467116815,
+        "lower_cvar_savings": -0.48508837337186106,
+        "combined_score": -0.26968927991948893,
+        "charged_combined_score": 82.36085321794185
+      }
+    },
+    "trials": [
+      {
+        "value": 0.9,
+        "source_sha256": "2eb2d78f9041789b81c2e8db808a13a6435110d361464a61701a9dc2c633c587",
+        "mean_savings": 0.011070723323388,
+        "lower_cvar_savings": -0.026264202010886077,
+        "combined_score": -0.007596739343749039,
+        "charged_combined_score": 76.5125450227335
+      },
+      {
+        "value": 0.0,
+        "source_sha256": "8c599fdcb60fa22a3365e8b67306963a974a1fa0d93dc3d489f448d230b57d0f",
+        "mean_savings": 0.005543763587680015,
+        "lower_cvar_savings": -0.00962828539048167,
+        "combined_score": -0.0020422609014008274,
+        "charged_combined_score": 70.45669548872692
+      },
+      {
+        "value": 0.25,
+        "source_sha256": "c4e002cd3f4ae469f26c8f6812f8cb444f06c57f1a5bacf3b09ba6ce08bf26ae",
+        "mean_savings": 0.0166444204448007,
+        "lower_cvar_savings": -0.024117960732314522,
+        "combined_score": -0.0037367701437569113,
+        "charged_combined_score": 77.39787836488988
+      },
+      {
+        "value": 0.5,
+        "source_sha256": "7517e9260861f8579e27cf613131a5cf0c020e1abcd1a76921d964c9a6606ce7",
+        "mean_savings": 0.014541652259535921,
+        "lower_cvar_savings": -0.03305743239032654,
+        "combined_score": -0.009257890065395308,
+        "charged_combined_score": 77.39787836488988
+      },
+      {
+        "value": 0.75,
+        "source_sha256": "4960b9641fdcad54e10d48b720f6e0288b0caca78c4ac7b49712c55b0d5ce688",
+        "mean_savings": 0.013401452865393468,
+        "lower_cvar_savings": -0.024957438190877885,
+        "combined_score": -0.005777992662742208,
+        "charged_combined_score": 77.27395231734458
+      },
+      {
+        "value": 0.97,
+        "source_sha256": "b4cb949254032ccbe5557155e7ac427665d4b6e0a9f647a1ace0a86e24d6a65a",
+        "mean_savings": 0.009900910972341507,
+        "lower_cvar_savings": -0.009728443823481987,
+        "combined_score": 8.623357442975963e-05,
+        "charged_combined_score": 74.58787078202998
+      },
+      {
+        "value": 1.0,
+        "source_sha256": "20996bb66f11f650e1e6c05e1f7af9f672342cd5746652d276b2e14d70ba49cb",
+        "mean_savings": 0.006401545066253752,
+        "lower_cvar_savings": -0.0011870845204178537,
+        "combined_score": 0.0026072302729179494,
+        "charged_combined_score": 71.48373075507541
+      }
+    ],
+    "winner": 1.0
+  },
+  "fresh_seeds": {
+    "seeds": [
+      101,
+      103,
+      107,
+      109,
+      113
+    ],
+    "scenarios": 90,
+    "verifier_version": "1.0.0",
+    "evaluation_context_sha256": "e3da4b4f352a11a3ac3643f8acaff210eb3116a808f506addbcb237691e75311",
+    "panel_sha256": "0b51e0eedc5fd9b6644108364c82108f65ab1eb798d7df002a47b1247de3e96a",
+    "results": {
+      "minimal_lru": {
+        "mean_savings": 0.0,
+        "lower_cvar_savings": 0.0,
+        "combined_score": 0.0,
+        "charged_combined_score": 72.31584824809599
+      },
+      "shadow_experts": {
+        "mean_savings": 0.014213803136734267,
+        "lower_cvar_savings": -0.01783373464939307,
+        "combined_score": -0.001809965756329402,
+        "charged_combined_score": 76.1397372417309
+      },
+      "refined": {
+        "mean_savings": 0.008499280424748488,
+        "lower_cvar_savings": -0.0010012828937075629,
+        "combined_score": 0.0037489987655204625,
+        "charged_combined_score": 72.2186405911546
+      }
+    }
+  },
+  "winner_verification": {
+    "verifier_version": "1.0.0",
+    "evaluation_context_sha256": "0843bc2ab37c8a42544a8da26059fca8eed5dc2c1616028075528536f93dcb5a",
+    "panel_sha256": "9e377c8fd336a69ee5ed8f3cb702cc4ecab021f32d2e0ba1f8f9a29f9de1b019",
+    "flagged_channels": [
+      "agentic_branching"
+    ],
+    "passed_channels": [
+      "cyclic_working_set"
+    ],
+    "agentic_branching": {
+      "short_reuse_after_eviction_missed_token_rate": {
+        "absolute_gap": 0.12297835654128048,
+        "comparison": "absolute_gap",
+        "comparison_value": 0.12297835654128048,
+        "flag_reason": "gap_exceeds_threshold",
+        "flagged": true,
+        "probe_value": 0.43691609925430447,
+        "status": "flagged",
+        "surrogate_minus_probe": -0.12297835654128048,
+        "surrogate_value": 0.313937742713024,
+        "threshold": 0.1
+      }
+    }
+  }
+}

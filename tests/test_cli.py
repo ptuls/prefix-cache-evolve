@@ -5,12 +5,14 @@ import runpy
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import click
 import pytest
 from click.testing import CliRunner
 
+from prefix_cache_evolve.problems.prefix_kv_cache import runner
 from prefix_cache_evolve.problems.prefix_kv_cache.lab import main as lab_main
 from prefix_cache_evolve.problems.prefix_kv_cache.runner import main as runner_main
 from prefix_cache_evolve.tools.analyze_regret import main as regret_main
@@ -50,8 +52,36 @@ def test_runner_show_config_does_not_start_evolution() -> None:
     result = CliRunner().invoke(runner_main, ["--show-config", "--quick"])
 
     assert result.exit_code == 0
-    assert '"iterations": 25' in result.output
+    assert json.loads(result.output)["iterations"] == 300
     assert '"search_seed"' in result.output
+
+
+@pytest.mark.parametrize(
+    ("preset", "args", "expected"),
+    [(48, [], 48), (48, ["--iterations", "7"], 7), (None, ["--quick"], 25)],
+)
+def test_runner_reports_and_uses_same_budget(tmp_path, monkeypatch, preset, args, expected):
+    config = tmp_path / "preset.yaml"
+    config.write_text(
+        (f"max_iterations: {preset}\n" if preset is not None else "")
+        + 'problem:\n  settings:\n    verifier_version: "1.0.0"\n'
+    )
+    budgets = []
+
+    def build(provider, *, program_source):
+        return SimpleNamespace(execute=lambda n: budgets.append(provider.load(n).max_iterations))
+
+    monkeypatch.setattr(runner, "_build_workflow", build)
+    options = ["--config", str(config), *args]
+    cli = CliRunner()
+    preview = cli.invoke(runner_main, [*options, "--show-config"])
+    assert preview.exit_code == 0, preview.exception
+    payload = json.loads(preview.output)
+    assert payload["iterations"] == payload["budgets"]["evaluations"] == expected
+    assert not budgets
+    run = cli.invoke(runner_main, [*options, "--no-save-artifacts"])
+    assert run.exit_code == 0, run.exception
+    assert budgets == [expected]
 
 
 def test_runner_rejects_multiple_actions() -> None:

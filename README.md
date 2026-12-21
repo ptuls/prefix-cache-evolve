@@ -159,9 +159,53 @@ uv run prefix-cache-evolve --show-config
 uv run prefix-cache-evolve --iterations 100
 ```
 
+Without `--iterations`, evolution uses the preset's `max_iterations` (300 in
+the default preset, 25 if omitted). This also applies to `--quick`.
 Evolution uses external model services and may incur cost. Read the
 [reproducibility and model-provider guide](docs/reproducibility.md) before a
 paid run.
+
+### Discover a new policy architecture
+
+The opt-in [paradigm preset](configs/prefix_kv_cache_paradigm.yaml) starts
+with minimal LRU. It asks for four independent designs without showing earlier
+seed code. A shift can run with one occupied archive cell and asks the model to
+replace both the state representation and the decision rule. The configured
+interval is four evaluations. Levi checks periodically, so a shift can be skipped.
+
+```bash
+# Inspect locally. Remove --show-config to contact the configured models.
+uv run --extra evolution prefix-cache-evolve \
+  --config configs/prefix_kv_cache_paradigm.yaml \
+  --artifact-output artifacts/paradigm --show-config
+```
+
+The preset requests a $10 budget and two hours. Check provider pricing and
+account limits first. Concurrent work can finish after a budget is reached.
+`--quick` reduces the workload and still uses remote models.
+
+Search gives equal weight to mean recomputation savings versus LRU and the
+mean of the worst 20% of scenarios. Both train and validation are visible.
+After selection, the saved winner gets a separate `winner_verification.json`
+with the structure probe. The usual promotion checks still apply.
+
+To tune a policy locally, expose a top-level float such as `TUNE_RETENTION`.
+This example uses the handwritten two-history policy. Substitute a discovered
+program and its parameter to refine a search result.
+
+```bash
+uv run prefix-cache-tools experiments refine \
+  --config configs/prefix_kv_cache_paradigm.yaml \
+  --program src/prefix_cache_evolve/problems/prefix_kv_cache/seeds/shadow_experts.py \
+  --parameter TUNE_RETENTION --value 0 --value 0.25 --value 0.5 \
+  --value 0.75 --value 0.97 --value 1 --output-dir artifacts/refined
+```
+
+The command scores the original first and keeps it on ties. It writes
+`best_program.py` and `refinement.json` to a new directory. See the
+[offline experiment](docs/results/paradigm_20261221.json) for measured results.
+
+### Conversation replay
 
 For conversation-derived
 [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) replay:

@@ -54,6 +54,18 @@ _TUNE_COMMANDS = {
     ),
 }
 _EXPERIMENT_COMMANDS = {
+    "refine": LazyCommand(
+        "prefix_cache_evolve.tools.refine_policy:main",
+        "Refine a discovered policy's numeric parameter on matched panels.",
+    ),
+    "generalisation": LazyCommand(
+        "prefix_cache_evolve.tools.generalisation:main",
+        "Profile coverage and compare synthetic training across time and capacity.",
+    ),
+    "transfer": LazyCommand(
+        "prefix_cache_evolve.tools.transfer:main",
+        "Run leave-one-domain-out compact policy evolution and stress tests.",
+    ),
     "seed-comparison": LazyCommand(
         "prefix_cache_evolve.tools.seed_comparison:main",
         "Freeze matched, repeated comparisons of minimal and strong seeds.",

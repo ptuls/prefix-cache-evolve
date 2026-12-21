@@ -73,7 +73,9 @@ _DEFAULT_CONFIG_FILE = str(DEFAULT_CONFIG_PATH)
 
 
 def _artifact_manifest_splits(config: EvaluatorConfig) -> tuple[str, ...]:
-    """Keep trace artifacts scoped to search while preserving synthetic manifests."""
+    """Scope discovery and trace manifests to the evaluated search panel."""
+    if config.search_score_mode == "robust_savings":
+        return ("train", "validation")
     return (
         ("train", "validation", "probe")
         if config.trace_workloads
@@ -291,6 +293,15 @@ class RunArtifactWriter:
         workload_metrics = (
             artifacts.get("workload_metrics") if isinstance(artifacts, dict) else None
         )
+        verification = None
+        if resolved_report_config.search_score_mode == "robust_savings":
+            # Only the frozen winner sees the probe. Keep its identity separate
+            # from the train/validation score supplied to Levi.
+            verification = self.panels.evaluate(resolved_report_config, run_dir / "best_program.py")
+            _write_json(
+                run_dir / "winner_verification.json", self.panels.summarize_result(verification)
+            )
+            workload_metrics = verification.workload_metrics if verification.success else None
         tripwire_thresholds = dict(resolved_report_config.surrogate_probe_tripwire_thresholds)
         tripwire_suite = _surrogate_probe_tripwire_suite(
             workload_metrics,
@@ -409,11 +420,17 @@ class RunArtifactWriter:
         try:
             config = resolved_report_config
             candidate_path = run_dir / "best_program.py"
-            report_results = self.panels.build_comparison(
-                config,
-                candidate_path,
-                lambda: self.evaluate_baselines(config, baseline_names=baseline_names),
-            )
+            if verification is None:
+                report_results = self.panels.build_comparison(
+                    config,
+                    candidate_path,
+                    lambda: self.evaluate_baselines(config, baseline_names=baseline_names),
+                )
+            else:
+                report_results = {
+                    "candidate": verification,
+                    **self.evaluate_baselines(config, baseline_names=baseline_names),
+                }
             write_baseline_comparison_report(
                 run_dir / "baseline_comparison.md",
                 report_results,

@@ -177,6 +177,7 @@ class LeviRunner:
         search_seed = int(getattr(config, "search_seed", 0))
         runtime_settings = LeviRuntimeSettings(
             search_seed=search_seed,
+            discovery=getattr(config, "raw", {}).get("search", {}).get("mode") == "discovery",
             preserve_initial_centroids=(getattr(config, "cvt", {}) or {}).get(
                 "data_driven_centroids"
             )
@@ -353,11 +354,39 @@ def _evaluate_levi_code(
     return evaluate_code(source, score_fn, inputs, fn_name)
 
 
+class _EvaluationContext:
+    """Let Levi supervise a worker that can launch the isolated evaluator."""
+
+    def __init__(self, context: Any) -> None:
+        self._context = context
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._context, name)
+
+    def Process(self, **kwargs: Any) -> Any:  # noqa: N802
+        """Preserve spawn and supervision, changing only our score worker."""
+        args = kwargs.get("args", ())
+        if args and args[0] is _evaluate_levi_code:
+            kwargs["daemon"] = False
+        return self._context.Process(**kwargs)
+
+
 def _enable_levi_source_evaluation() -> None:
     """Route every CodeAdapter evaluation through the source-aware dispatcher."""
     from levi.artifacts import code
+    from levi.utils.resilient_pool import ResilientProcessPool
 
     code.evaluate_code = _evaluate_levi_code
+    original = ResilientProcessPool.__init__
+    if getattr(original, "_prefix_cache_supervised", False):
+        return
+
+    def initialize(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        self._ctx = _EvaluationContext(self._ctx)
+
+    setattr(initialize, "_prefix_cache_supervised", True)
+    ResilientProcessPool.__init__ = initialize
 
 
 def _configured_paradigm_max_tokens(config: Any) -> int | None:

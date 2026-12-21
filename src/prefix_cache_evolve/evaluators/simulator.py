@@ -205,9 +205,10 @@ class PrefixKVCacheSimulator:
                         stats.eviction_reuse_distances.append(float(reuse_distance))
                         if reuse_distance <= _SHORT_REUSE_DISTANCE_STEPS:
                             stats.short_reuse_after_eviction_missed_tokens += block.token_count
+                    miss_info = self._info(block, now, future_reuse)
                     self._call_hook(
                         policy.on_cache_miss,
-                        self._info(block, now, future_reuse),
+                        miss_info,
                         visible_request,
                         now,
                     )
@@ -223,7 +224,7 @@ class PrefixKVCacheSimulator:
                     stats.admission_score_count += 1
                     score = self._score(
                         policy.score_admission,
-                        self._info(block, now, future_reuse),
+                        miss_info,
                         now,
                     )
                     (
@@ -544,6 +545,7 @@ class PrefixKVCacheSimulator:
                         EvictionCandidateSnapshot(
                             block=info,
                             score=score,
+                            future_value_tokens=future_values[candidate.prefix_hash],
                             next_reuse_distance=audit_future_reuse.next_distance(
                                 candidate.prefix_hash,
                                 now,

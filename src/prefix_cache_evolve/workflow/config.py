@@ -3,7 +3,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import yaml
 from pydantic import (
@@ -62,6 +62,7 @@ class SearchConfig(_StrictConfigModel):
 
     seed: NonNegativeInt = 0
     seed_program: str | None = None
+    mode: Literal["refinement", "discovery"] = "refinement"
     notes: str | None = None
 
 
@@ -214,8 +215,11 @@ class ConfigLoader:
         if evaluator.get("timeout") is not None:
             pipeline["eval_timeout"] = evaluator["timeout"]
         sandbox_settings = (data.get("problem", {}) or {}).get("settings", {}) or {}
-        if sandbox_settings.get("sandbox_image"):
-            # Allow the container deadline plus client shutdown and cleanup.
+        if (
+            sandbox_settings.get("sandbox_image")
+            or sandbox_settings.get("search_score_mode") == "robust_savings"
+        ):
+            # Give the supervised evaluator time to report a timeout and clean up.
             pipeline["eval_timeout"] = (
                 float(evaluator.get("timeout") or sandbox_settings.get("timeout_s", 30)) + 30
             )

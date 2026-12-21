@@ -1,0 +1,3962 @@
+{
+  "aggregate": {
+    "fixed": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.3627092951147247,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.4257027664984744,
+        "256": 0.13704599610711596,
+        "512": 0.25083434215495726
+      },
+      "mean_hit": 0.27119436825351584,
+      "mean_savings": 0.0
+    },
+    "fixed_adaptive": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.3627092951147247,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.4257027664984744,
+        "256": 0.13704599610711596,
+        "512": 0.25083434215495726
+      },
+      "mean_hit": 0.27119436825351584,
+      "mean_savings": 0.0
+    },
+    "lru": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.3450699372975953,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8154413359358057
+      },
+      "hit_by_capacity": {
+        "1024": 0.4257027664984744,
+        "256": 0.13704599610711596,
+        "512": 0.25083434215495726
+      },
+      "mean_hit": 0.27119436825351584,
+      "mean_savings": 0.0
+    },
+    "original": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.4285812719630676,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.08586163992565995,
+        "256": 0.08542109107521711,
+        "512": 0.08542109107521711
+      },
+      "mean_hit": 0.0855679406920314,
+      "mean_savings": -0.30452520922774057
+    },
+    "original_adaptive": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.3627092951147247,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.4256293416900673,
+        "256": 0.13702486913488587,
+        "512": 0.25081321518272714
+      },
+      "mean_hit": 0.2711558086692268,
+      "mean_savings": -7.393429029073534e-05
+    },
+    "original_consecutive": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.4285812719630676,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.4256293416900673,
+        "256": 0.13702486913488587,
+        "512": 0.25081321518272714
+      },
+      "mean_hit": 0.2711558086692268,
+      "mean_savings": -7.393429029073534e-05
+    },
+    "randomized": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.3627092951147247,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.4256766175803859,
+        "256": 0.13705655959323101,
+        "512": 0.2508449056410723
+      },
+      "mean_hit": 0.27119269427156306,
+      "mean_savings": -1.437843242396397e-06
+    },
+    "randomized_adaptive": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.3627092951147247,
+        "reasoning_burst": 0.7582320831132242,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.4256766175803859,
+        "256": 0.13705655959323101,
+        "512": 0.2508449056410723
+      },
+      "mean_hit": 0.27119269427156306,
+      "mean_savings": -1.437843242396397e-06
+    },
+    "tinylfu_lru": {
+      "fresh_synthetic_hit": {
+        "agentic_tool_workflows": 0.3627092951147247,
+        "reasoning_burst": 0.7386863884486705,
+        "rolling_template_versions": 0.8397310778572977
+      },
+      "hit_by_capacity": {
+        "1024": 0.31260052745371353,
+        "256": 0.10578435073891468,
+        "512": 0.18925033409214814
+      },
+      "mean_hit": 0.20254507076159212,
+      "mean_savings": -0.10942950946301483
+    }
+  },
+  "profiles": {
+    "catalog": {
+      "adversarial_unique_prompts": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 8.0,
+        "largest_tenant_share": 0.25,
+        "mean_children": 1.9844961240310077,
+        "next_request_reuse_fraction": null,
+        "output_p95": 91.0,
+        "output_to_capacity": 0.124786376953125,
+        "prompt_p50": 28.0,
+        "prompt_p95": 31.0,
+        "requests_per_known_session": 1,
+        "reuse_depth_p95": null,
+        "reuse_distance_p50": null,
+        "reuse_token_fraction": 0.0,
+        "second_half_new_fraction": 1.0,
+        "session_coverage": 1.0
+      },
+      "agent_trace_branching": {
+        "deep_reuse_token_fraction": 0.616463489215966,
+        "distinct_blocks_to_capacity": 9.53125,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.7134831460674158,
+        "next_request_reuse_fraction": 0.08893557422969188,
+        "output_p95": 282.0,
+        "output_to_capacity": 0.3741912841796875,
+        "prompt_p50": 387.5,
+        "prompt_p95": 663.0,
+        "requests_per_known_session": 32,
+        "reuse_depth_p95": 33.0,
+        "reuse_distance_p50": 3.0,
+        "reuse_token_fraction": 0.931544828148571,
+        "second_half_new_fraction": 0.6340425531914894,
+        "session_coverage": 1.0
+      },
+      "agentic_tool_workflows": {
+        "deep_reuse_token_fraction": 0.35003100668366294,
+        "distinct_blocks_to_capacity": 9.3125,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.7426900584795322,
+        "next_request_reuse_fraction": 0.16313423249839434,
+        "output_p95": 295.0,
+        "output_to_capacity": 0.376617431640625,
+        "prompt_p50": 218.0,
+        "prompt_p95": 403.0,
+        "requests_per_known_session": 10.666666666666666,
+        "reuse_depth_p95": 20.0,
+        "reuse_distance_p50": 4.0,
+        "reuse_token_fraction": 0.8582650037897058,
+        "second_half_new_fraction": 0.6851851851851852,
+        "session_coverage": 1.0
+      },
+      "concurrent_long_generation": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 0.78125,
+        "largest_tenant_share": 1.0,
+        "mean_children": 12.5,
+        "next_request_reuse_fraction": 0.5497835497835498,
+        "output_p95": 744.0,
+        "output_to_capacity": 1.18157958984375,
+        "prompt_p50": 28.0,
+        "prompt_p95": 31.0,
+        "requests_per_known_session": 10.666666666666666,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.9162686147794324,
+        "second_half_new_fraction": 0.0,
+        "session_coverage": 1.0
+      },
+      "cross_family_mixture": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 5.46875,
+        "largest_tenant_share": 0.7421875,
+        "mean_children": 3.6458333333333335,
+        "next_request_reuse_fraction": 1.0,
+        "output_p95": 182.0,
+        "output_to_capacity": 0.1992340087890625,
+        "prompt_p50": 28.0,
+        "prompt_p95": 31.0,
+        "requests_per_known_session": 2.5098039215686274,
+        "reuse_depth_p95": 1.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.35960044395116536,
+        "second_half_new_fraction": 0.9908256880733946,
+        "session_coverage": 1.0
+      },
+      "cyclic_working_set_pressure": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 1.09375,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.8421052631578947,
+        "next_request_reuse_fraction": 0.3638968481375358,
+        "output_p95": 141.0,
+        "output_to_capacity": 0.1866455078125,
+        "prompt_p50": 36.0,
+        "prompt_p95": 39.0,
+        "requests_per_known_session": 7.529411764705882,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 9.0,
+        "reuse_token_fraction": 0.9246383070611099,
+        "second_half_new_fraction": 0.45714285714285713,
+        "session_coverage": 1.0
+      },
+      "cyclic_working_set_pressure_shifted": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 1.40625,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.875,
+        "next_request_reuse_fraction": 0.3746312684365782,
+        "output_p95": 141.0,
+        "output_to_capacity": 0.1866455078125,
+        "prompt_p50": 36.0,
+        "prompt_p95": 39.0,
+        "requests_per_known_session": 5.818181818181818,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 12.0,
+        "reuse_token_fraction": 0.9015003261578604,
+        "second_half_new_fraction": 0.4444444444444444,
+        "session_coverage": 1.0
+      },
+      "heavy_tailed_prefix_lengths": {
+        "deep_reuse_token_fraction": 0.004022627278441232,
+        "distinct_blocks_to_capacity": 6.5,
+        "largest_tenant_share": 0.3359375,
+        "mean_children": 2.567901234567901,
+        "next_request_reuse_fraction": 0.0,
+        "output_p95": 273.0,
+        "output_to_capacity": 0.34759521484375,
+        "prompt_p50": 47.0,
+        "prompt_p95": 118.0,
+        "requests_per_known_session": 2.6666666666666665,
+        "reuse_depth_p95": 5.0,
+        "reuse_distance_p50": 3.0,
+        "reuse_token_fraction": 0.6798240100565682,
+        "second_half_new_fraction": 0.6616541353383458,
+        "session_coverage": 1.0
+      },
+      "heavy_tailed_prefix_lengths_shifted": {
+        "deep_reuse_token_fraction": 0.048472607927291085,
+        "distinct_blocks_to_capacity": 9.15625,
+        "largest_tenant_share": 0.3359375,
+        "mean_children": 1.7650602409638554,
+        "next_request_reuse_fraction": 0.0,
+        "output_p95": 273.0,
+        "output_to_capacity": 0.34759521484375,
+        "prompt_p50": 63.0,
+        "prompt_p95": 222.0,
+        "requests_per_known_session": 2.6666666666666665,
+        "reuse_depth_p95": 10.0,
+        "reuse_distance_p50": 9.0,
+        "reuse_token_fraction": 0.6974669696204662,
+        "second_half_new_fraction": 0.4950980392156863,
+        "session_coverage": 1.0
+      },
+      "hotset_cold_scan": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 2.78125,
+        "largest_tenant_share": 1.0,
+        "mean_children": 2.022727272727273,
+        "next_request_reuse_fraction": 0.5029940119760479,
+        "output_p95": 92.0,
+        "output_to_capacity": 0.1215972900390625,
+        "prompt_p50": 29.0,
+        "prompt_p95": 30.0,
+        "requests_per_known_session": 32,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.6539524599226092,
+        "second_half_new_fraction": 0.8888888888888888,
+        "session_coverage": 1.0
+      },
+      "long_context_mixed": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 4.34375,
+        "largest_tenant_share": 1.0,
+        "mean_children": 11.583333333333334,
+        "next_request_reuse_fraction": 0.5183673469387755,
+        "output_p95": 249.0,
+        "output_to_capacity": 0.3297576904296875,
+        "prompt_p50": 40.0,
+        "prompt_p95": 55.0,
+        "requests_per_known_session": 14.222222222222221,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.7731755424063116,
+        "second_half_new_fraction": 0.8533333333333334,
+        "session_coverage": 1.0
+      },
+      "multi_tenant_skew": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 3.09375,
+        "largest_tenant_share": 0.671875,
+        "mean_children": 24.75,
+        "next_request_reuse_fraction": 0.40764331210191085,
+        "output_p95": 184.0,
+        "output_to_capacity": 0.24407958984375,
+        "prompt_p50": 28.0,
+        "prompt_p95": 31.0,
+        "requests_per_known_session": 8.533333333333333,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 3.0,
+        "reuse_token_fraction": 0.6692913385826772,
+        "second_half_new_fraction": 0.47761194029850745,
+        "session_coverage": 1.0
+      },
+      "phase_shift_prompts": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 4.0625,
+        "largest_tenant_share": 1.0,
+        "mean_children": 43.333333333333336,
+        "next_request_reuse_fraction": 1.0,
+        "output_p95": 184.0,
+        "output_to_capacity": 0.24407958984375,
+        "prompt_p50": 29.0,
+        "prompt_p95": 31.0,
+        "requests_per_known_session": 12.8,
+        "reuse_depth_p95": 1.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.5518751710922529,
+        "second_half_new_fraction": 1.0,
+        "session_coverage": 1.0
+      },
+      "priority_burst_recovery": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 5.15625,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.5277777777777777,
+        "next_request_reuse_fraction": 0.29577464788732394,
+        "output_p95": 270.0,
+        "output_to_capacity": 0.2729949951171875,
+        "prompt_p50": 38.0,
+        "prompt_p95": 46.0,
+        "requests_per_known_session": 10.666666666666666,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 4.0,
+        "reuse_token_fraction": 0.5260860940289626,
+        "second_half_new_fraction": 0.9,
+        "session_coverage": 1.0
+      },
+      "priority_burst_recovery_shifted": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 7.25,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.3647058823529412,
+        "next_request_reuse_fraction": 0.33,
+        "output_p95": 266.0,
+        "output_to_capacity": 0.265289306640625,
+        "prompt_p50": 38.0,
+        "prompt_p95": 63.0,
+        "requests_per_known_session": 7.111111111111111,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 6.0,
+        "reuse_token_fraction": 0.4193110470049211,
+        "second_half_new_fraction": 0.8951612903225806,
+        "session_coverage": 1.0
+      },
+      "priority_one_off_noise": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 5.03125,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.5046728971962617,
+        "next_request_reuse_fraction": 0.23318385650224216,
+        "output_p95": 329.0,
+        "output_to_capacity": 0.29241943359375,
+        "prompt_p50": 39.0,
+        "prompt_p95": 47.0,
+        "requests_per_known_session": 2.327272727272727,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 4.0,
+        "reuse_token_fraction": 0.5369526451357242,
+        "second_half_new_fraction": 0.872093023255814,
+        "session_coverage": 1.0
+      },
+      "priority_one_off_noise_shifted": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 9.96875,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.3459915611814346,
+        "next_request_reuse_fraction": 0.18439716312056736,
+        "output_p95": 344.0,
+        "output_to_capacity": 0.3689117431640625,
+        "prompt_p50": 58.0,
+        "prompt_p95": 63.0,
+        "requests_per_known_session": 1.5421686746987953,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 6.0,
+        "reuse_token_fraction": 0.2709617755856967,
+        "second_half_new_fraction": 0.9101796407185628,
+        "session_coverage": 1.0
+      },
+      "rag_template_reuse": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 3.375,
+        "largest_tenant_share": 1.0,
+        "mean_children": 54.0,
+        "next_request_reuse_fraction": 0.8581081081081081,
+        "output_p95": 124.0,
+        "output_to_capacity": 0.1644287109375,
+        "prompt_p50": 29.0,
+        "prompt_p95": 31.0,
+        "requests_per_known_session": 9.846153846153847,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.6333978435167266,
+        "second_half_new_fraction": 0.6615384615384615,
+        "session_coverage": 1.0
+      },
+      "reasoning_burst": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 1.3125,
+        "largest_tenant_share": 0.5,
+        "mean_children": 3.230769230769231,
+        "next_request_reuse_fraction": 0.0,
+        "output_p95": 1024.0,
+        "output_to_capacity": 1.0390625,
+        "prompt_p50": 44.0,
+        "prompt_p95": 47.0,
+        "requests_per_known_session": 12.8,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 10.0,
+        "reuse_token_fraction": 0.9010389153019898,
+        "second_half_new_fraction": 0.0,
+        "session_coverage": 1.0
+      },
+      "reasoning_burst_shifted": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 1.3125,
+        "largest_tenant_share": 0.5,
+        "mean_children": 3.230769230769231,
+        "next_request_reuse_fraction": 0.0,
+        "output_p95": 2048.0,
+        "output_to_capacity": 2.0390625,
+        "prompt_p50": 44.0,
+        "prompt_p95": 47.0,
+        "requests_per_known_session": 12.8,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 10.0,
+        "reuse_token_fraction": 0.9010040514356175,
+        "second_half_new_fraction": 0.0,
+        "session_coverage": 1.0
+      },
+      "rolling_template_versions": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 4.4375,
+        "largest_tenant_share": 1.0,
+        "mean_children": 9.466666666666667,
+        "next_request_reuse_fraction": 0.34297520661157027,
+        "output_p95": 187.0,
+        "output_to_capacity": 0.2659454345703125,
+        "prompt_p50": 36.0,
+        "prompt_p95": 39.0,
+        "requests_per_known_session": 10.666666666666666,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 5.0,
+        "reuse_token_fraction": 0.8397310778572977,
+        "second_half_new_fraction": 0.8589743589743589,
+        "session_coverage": 1.0
+      },
+      "rolling_template_versions_shifted": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 4.59375,
+        "largest_tenant_share": 1.0,
+        "mean_children": 7.35,
+        "next_request_reuse_fraction": 0.35864978902953587,
+        "output_p95": 187.0,
+        "output_to_capacity": 0.2659454345703125,
+        "prompt_p50": 36.0,
+        "prompt_p95": 39.0,
+        "requests_per_known_session": 10.666666666666666,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 3.0,
+        "reuse_token_fraction": 0.8223812621990891,
+        "second_half_new_fraction": 0.9605263157894737,
+        "session_coverage": 1.0
+      },
+      "session_continuation_growth": {
+        "deep_reuse_token_fraction": 0.25961538461538464,
+        "distinct_blocks_to_capacity": 4.03125,
+        "largest_tenant_share": 1.0,
+        "mean_children": 1.9545454545454546,
+        "next_request_reuse_fraction": 0.1103388357949609,
+        "output_p95": 184.0,
+        "output_to_capacity": 0.24407958984375,
+        "prompt_p50": 156.0,
+        "prompt_p95": 272.0,
+        "requests_per_known_session": 32,
+        "reuse_depth_p95": 14.0,
+        "reuse_distance_p50": 4.0,
+        "reuse_token_fraction": 0.9222756410256411,
+        "second_half_new_fraction": 0.6597938144329897,
+        "session_coverage": 1.0
+      },
+      "shared_system_prompt": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 1.75,
+        "largest_tenant_share": 1.0,
+        "mean_children": 28.0,
+        "next_request_reuse_fraction": 0.635,
+        "output_p95": 157.0,
+        "output_to_capacity": 0.2178955078125,
+        "prompt_p50": 28.0,
+        "prompt_p95": 31.0,
+        "requests_per_known_session": 16,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.8104120267260579,
+        "second_half_new_fraction": 0.0,
+        "session_coverage": 1.0
+      },
+      "stochastic_serving_mix": {
+        "deep_reuse_token_fraction": 0.00333889816360601,
+        "distinct_blocks_to_capacity": 5.375,
+        "largest_tenant_share": 0.890625,
+        "mean_children": 3.510204081632653,
+        "next_request_reuse_fraction": 0.5822784810126582,
+        "output_p95": 672.0,
+        "output_to_capacity": 0.4228668212890625,
+        "prompt_p50": 29.0,
+        "prompt_p95": 93.0,
+        "requests_per_known_session": 4,
+        "reuse_depth_p95": 5.0,
+        "reuse_distance_p50": 1.0,
+        "reuse_token_fraction": 0.5254590984974958,
+        "second_half_new_fraction": 0.7962962962962963,
+        "session_coverage": 1.0
+      },
+      "stochastic_serving_mix_shifted": {
+        "deep_reuse_token_fraction": 0.041927500363954,
+        "distinct_blocks_to_capacity": 7.25,
+        "largest_tenant_share": 0.6953125,
+        "mean_children": 2.2095238095238097,
+        "next_request_reuse_fraction": 0.3565217391304348,
+        "output_p95": 627.0,
+        "output_to_capacity": 0.329925537109375,
+        "prompt_p50": 29.0,
+        "prompt_p95": 159.0,
+        "requests_per_known_session": 1.9692307692307693,
+        "reuse_depth_p95": 10.0,
+        "reuse_distance_p50": 4.0,
+        "reuse_token_fraction": 0.5357402824283011,
+        "second_half_new_fraction": 0.7828947368421053,
+        "session_coverage": 1.0
+      },
+      "tenant_phase_shift_cycles": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 7.3125,
+        "largest_tenant_share": 0.3046875,
+        "mean_children": 1.5294117647058822,
+        "next_request_reuse_fraction": 0.25925925925925924,
+        "output_p95": 237.0,
+        "output_to_capacity": 0.215484619140625,
+        "prompt_p50": 49.0,
+        "prompt_p95": 55.0,
+        "requests_per_known_session": 8,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 4.0,
+        "reuse_token_fraction": 0.5125698324022346,
+        "second_half_new_fraction": 0.816793893129771,
+        "session_coverage": 1.0
+      },
+      "tenant_phase_shift_cycles_shifted": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 9.71875,
+        "largest_tenant_share": 0.234375,
+        "mean_children": 1.3946188340807175,
+        "next_request_reuse_fraction": 0.27860696517412936,
+        "output_p95": 238.0,
+        "output_to_capacity": 0.2124786376953125,
+        "prompt_p50": 56.0,
+        "prompt_p95": 79.0,
+        "requests_per_known_session": 5.12,
+        "reuse_depth_p95": 3.0,
+        "reuse_distance_p50": 9.0,
+        "reuse_token_fraction": 0.38506385341476956,
+        "second_half_new_fraction": 0.7976878612716763,
+        "session_coverage": 1.0
+      },
+      "tenant_session_reentry": {
+        "deep_reuse_token_fraction": 0.0,
+        "distinct_blocks_to_capacity": 4.46875,
+        "largest_tenant_share": 0.5,
+        "mean_children": 8.9375,
+        "next_request_reuse_fraction": 0.06224066390041494,
+        "output_p95": 141.0,
+        "output_to_capacity": 0.1866455078125,
+        "prompt_p50": 44.0,
+        "prompt_p95": 47.0,
+        "requests_per_known_session": 10.666666666666666,
+        "reuse_depth_p95": 2.0,
+        "reuse_distance_p50": 3.0,
+        "reuse_token_fraction": 0.6925287356321839,
+        "second_half_new_fraction": 0.810126582278481,
+        "session_coverage": 1.0
+      }
+    },
+    "catalog_coverage": {
+      "deep_reuse_token_fraction": {
+        "max": 0.616463489215966,
+        "min": 0.0,
+        "status": "within"
+      },
+      "distinct_blocks_to_capacity": {
+        "max": 9.96875,
+        "min": 0.78125,
+        "status": "above"
+      },
+      "largest_tenant_share": {
+        "max": 1.0,
+        "min": 0.234375,
+        "status": "below"
+      },
+      "mean_children": {
+        "max": 54.0,
+        "min": 1.3459915611814346,
+        "status": "below"
+      },
+      "next_request_reuse_fraction": {
+        "max": 1.0,
+        "min": 0.0,
+        "status": "within"
+      },
+      "output_p95": {
+        "max": 2048.0,
+        "min": 91.0,
+        "status": "within"
+      },
+      "output_to_capacity": {
+        "max": 2.0390625,
+        "min": 0.1215972900390625,
+        "status": "within"
+      },
+      "prompt_p50": {
+        "max": 387.5,
+        "min": 28.0,
+        "status": "above"
+      },
+      "prompt_p95": {
+        "max": 663.0,
+        "min": 30.0,
+        "status": "above"
+      },
+      "requests_per_known_session": {
+        "max": 32,
+        "min": 1,
+        "status": "within"
+      },
+      "reuse_depth_p95": {
+        "max": 33.0,
+        "min": 1.0,
+        "status": "above"
+      },
+      "reuse_distance_p50": {
+        "max": 12.0,
+        "min": 1.0,
+        "status": "within"
+      },
+      "reuse_token_fraction": {
+        "max": 0.931544828148571,
+        "min": 0.0,
+        "status": "within"
+      },
+      "second_half_new_fraction": {
+        "max": 1.0,
+        "min": 0.0,
+        "status": "within"
+      },
+      "session_coverage": {
+        "max": 1.0,
+        "min": 1.0,
+        "status": "within"
+      }
+    },
+    "development": {
+      "deep_reuse_token_fraction": 0.48822469035296856,
+      "distinct_blocks_to_capacity": 70.3125,
+      "largest_tenant_share": 0.125,
+      "mean_children": 1.0553470919324577,
+      "next_request_reuse_fraction": 0.9739321608040201,
+      "output_p95": 637.0,
+      "output_to_capacity": 0.54168701171875,
+      "prompt_p50": 504.5,
+      "prompt_p95": 2019.0,
+      "requests_per_known_session": 3.3684210526315788,
+      "reuse_depth_p95": 103.0,
+      "reuse_distance_p50": 1.0,
+      "reuse_token_fraction": 0.5924289120195383,
+      "second_half_new_fraction": 0.9639934533551555,
+      "session_coverage": 1.0
+    },
+    "extensions": {
+      "fixed": {
+        "coverage": {
+          "deep_reuse_token_fraction": {
+            "max": 0.4890057864281957,
+            "min": 0.0,
+            "status": "within"
+          },
+          "distinct_blocks_to_capacity": {
+            "max": 74.28125,
+            "min": 1.3125,
+            "status": "within"
+          },
+          "largest_tenant_share": {
+            "max": 1.0,
+            "min": 0.125,
+            "status": "within"
+          },
+          "mean_children": {
+            "max": 9.466666666666667,
+            "min": 1.0531679220203811,
+            "status": "within"
+          },
+          "next_request_reuse_fraction": {
+            "max": 0.9795493934142114,
+            "min": 0.0,
+            "status": "within"
+          },
+          "output_p95": {
+            "max": 1024.0,
+            "min": 187.0,
+            "status": "within"
+          },
+          "output_to_capacity": {
+            "max": 1.0390625,
+            "min": 0.2659454345703125,
+            "status": "within"
+          },
+          "prompt_p50": {
+            "max": 622.5,
+            "min": 36.0,
+            "status": "within"
+          },
+          "prompt_p95": {
+            "max": 1704.0,
+            "min": 39.0,
+            "status": "above"
+          },
+          "requests_per_known_session": {
+            "max": 12.8,
+            "min": 2.909090909090909,
+            "status": "within"
+          },
+          "reuse_depth_p95": {
+            "max": 77.0,
+            "min": 2.0,
+            "status": "above"
+          },
+          "reuse_distance_p50": {
+            "max": 10.0,
+            "min": 1.0,
+            "status": "within"
+          },
+          "reuse_token_fraction": {
+            "max": 0.9010389153019898,
+            "min": 0.5609770918150331,
+            "status": "within"
+          },
+          "second_half_new_fraction": {
+            "max": 0.9990892531876139,
+            "min": 0.0,
+            "status": "within"
+          },
+          "session_coverage": {
+            "max": 1.0,
+            "min": 1.0,
+            "status": "within"
+          }
+        },
+        "samples": {
+          "conversation_0": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 10,
+              "continuation": 0.95,
+              "fork_probability": 0.05,
+              "growth_blocks": 18,
+              "initial_blocks": 12,
+              "max_turns": 6,
+              "tenants": 16
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.438281582305402,
+              "distinct_blocks_to_capacity": 72.6875,
+              "largest_tenant_share": 0.125,
+              "mean_children": 1.0558329550612802,
+              "next_request_reuse_fraction": 0.9795493934142114,
+              "output_p95": 542.0,
+              "output_to_capacity": 0.617401123046875,
+              "prompt_p50": 533.0,
+              "prompt_p95": 1508.0,
+              "requests_per_known_session": 2.909090909090909,
+              "reuse_depth_p95": 64.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.5609770918150331,
+              "second_half_new_fraction": 0.9583975346687211,
+              "session_coverage": 1.0
+            },
+            "seed": 1038
+          },
+          "conversation_1": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 10,
+              "continuation": 0.95,
+              "fork_probability": 0.05,
+              "growth_blocks": 18,
+              "initial_blocks": 12,
+              "max_turns": 6,
+              "tenants": 16
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.4285199656385956,
+              "distinct_blocks_to_capacity": 62.65625,
+              "largest_tenant_share": 0.1640625,
+              "mean_children": 1.0642250530785562,
+              "next_request_reuse_fraction": 0.9540319439033892,
+              "output_p95": 531.0,
+              "output_to_capacity": 0.522003173828125,
+              "prompt_p50": 512.0,
+              "prompt_p95": 1328.0,
+              "requests_per_known_session": 3.282051282051282,
+              "reuse_depth_p95": 59.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.5690691938925375,
+              "second_half_new_fraction": 0.9396299902629016,
+              "session_coverage": 1.0
+            },
+            "seed": 1039
+          },
+          "conversation_2": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 10,
+              "continuation": 0.95,
+              "fork_probability": 0.05,
+              "growth_blocks": 18,
+              "initial_blocks": 12,
+              "max_turns": 6,
+              "tenants": 16
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.4620438894929442,
+              "distinct_blocks_to_capacity": 71.3125,
+              "largest_tenant_share": 0.1328125,
+              "mean_children": 1.0550161812297734,
+              "next_request_reuse_fraction": 0.9686299615877081,
+              "output_p95": 537.0,
+              "output_to_capacity": 0.5805816650390625,
+              "prompt_p50": 537.0,
+              "prompt_p95": 1704.0,
+              "requests_per_known_session": 3.282051282051282,
+              "reuse_depth_p95": 76.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.5843826359416834,
+              "second_half_new_fraction": 0.9572506286672254,
+              "session_coverage": 1.0
+            },
+            "seed": 1040
+          },
+          "conversation_3": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 10,
+              "continuation": 0.95,
+              "fork_probability": 0.05,
+              "growth_blocks": 18,
+              "initial_blocks": 12,
+              "max_turns": 6,
+              "tenants": 16
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.4890057864281957,
+              "distinct_blocks_to_capacity": 74.28125,
+              "largest_tenant_share": 0.1953125,
+              "mean_children": 1.0531679220203811,
+              "next_request_reuse_fraction": 0.9428018789720918,
+              "output_p95": 556.0,
+              "output_to_capacity": 0.57275390625,
+              "prompt_p50": 618.0,
+              "prompt_p95": 1691.0,
+              "requests_per_known_session": 3.657142857142857,
+              "reuse_depth_p95": 76.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.6091951604418727,
+              "second_half_new_fraction": 0.9173680183626626,
+              "session_coverage": 1.0
+            },
+            "seed": 1041
+          },
+          "conversation_4": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 10,
+              "continuation": 0.95,
+              "fork_probability": 0.05,
+              "growth_blocks": 18,
+              "initial_blocks": 12,
+              "max_turns": 6,
+              "tenants": 16
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.48828882099799614,
+              "distinct_blocks_to_capacity": 71.28125,
+              "largest_tenant_share": 0.1796875,
+              "mean_children": 1.0535796766743648,
+              "next_request_reuse_fraction": 0.9618473895582329,
+              "output_p95": 555.0,
+              "output_to_capacity": 0.570465087890625,
+              "prompt_p50": 622.5,
+              "prompt_p95": 1635.0,
+              "requests_per_known_session": 3.5555555555555554,
+              "reuse_depth_p95": 77.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.6107552314312933,
+              "second_half_new_fraction": 0.9990892531876139,
+              "session_coverage": 1.0
+            },
+            "seed": 1042
+          },
+          "conversation_5": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 10,
+              "continuation": 0.95,
+              "fork_probability": 0.05,
+              "growth_blocks": 18,
+              "initial_blocks": 12,
+              "max_turns": 6,
+              "tenants": 16
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.45842861510241517,
+              "distinct_blocks_to_capacity": 68.84375,
+              "largest_tenant_share": 0.1484375,
+              "mean_children": 1.0581171950048032,
+              "next_request_reuse_fraction": 0.9663299663299664,
+              "output_p95": 535.0,
+              "output_to_capacity": 0.5512847900390625,
+              "prompt_p50": 489.5,
+              "prompt_p95": 1657.0,
+              "requests_per_known_session": 2.9767441860465116,
+              "reuse_depth_p95": 73.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.5811066952002446,
+              "second_half_new_fraction": 0.9486709440879927,
+              "session_coverage": 1.0
+            },
+            "seed": 1043
+          }
+        }
+      },
+      "randomized": {
+        "coverage": {
+          "deep_reuse_token_fraction": {
+            "max": 0.5607133289962114,
+            "min": 0.0,
+            "status": "within"
+          },
+          "distinct_blocks_to_capacity": {
+            "max": 75.84375,
+            "min": 1.3125,
+            "status": "within"
+          },
+          "largest_tenant_share": {
+            "max": 1.0,
+            "min": 0.140625,
+            "status": "below"
+          },
+          "mean_children": {
+            "max": 9.466666666666667,
+            "min": 1.0538428137212332,
+            "status": "within"
+          },
+          "next_request_reuse_fraction": {
+            "max": 1.0,
+            "min": 0.0,
+            "status": "within"
+          },
+          "output_p95": {
+            "max": 1024.0,
+            "min": 117.0,
+            "status": "within"
+          },
+          "output_to_capacity": {
+            "max": 1.0390625,
+            "min": 0.132659912109375,
+            "status": "within"
+          },
+          "prompt_p50": {
+            "max": 681.5,
+            "min": 36.0,
+            "status": "within"
+          },
+          "prompt_p95": {
+            "max": 1996.0,
+            "min": 39.0,
+            "status": "above"
+          },
+          "requests_per_known_session": {
+            "max": 12.8,
+            "min": 2.327272727272727,
+            "status": "within"
+          },
+          "reuse_depth_p95": {
+            "max": 99.0,
+            "min": 2.0,
+            "status": "above"
+          },
+          "reuse_distance_p50": {
+            "max": 10.0,
+            "min": 1.0,
+            "status": "within"
+          },
+          "reuse_token_fraction": {
+            "max": 0.9010389153019898,
+            "min": 0.40855990902512146,
+            "status": "within"
+          },
+          "second_half_new_fraction": {
+            "max": 0.9736842105263158,
+            "min": 0.0,
+            "status": "within"
+          },
+          "session_coverage": {
+            "max": 1.0,
+            "min": 1.0,
+            "status": "within"
+          }
+        },
+        "samples": {
+          "conversation_0": {
+            "parameters": {
+              "active_sessions": 1,
+              "arrival_gap": 10,
+              "continuation": 0.6248372859786199,
+              "fork_probability": 0.011761055249886881,
+              "growth_blocks": 4,
+              "initial_blocks": 6,
+              "max_turns": 7,
+              "tenants": 4
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.3712815924849027,
+              "distinct_blocks_to_capacity": 25.03125,
+              "largest_tenant_share": 0.3671875,
+              "mean_children": 1.1831610044313146,
+              "next_request_reuse_fraction": 1.0,
+              "output_p95": 125.0,
+              "output_to_capacity": 0.1381072998046875,
+              "prompt_p50": 255.0,
+              "prompt_p95": 628.0,
+              "requests_per_known_session": 3.878787878787879,
+              "reuse_depth_p95": 29.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.6692015209125475,
+              "second_half_new_fraction": 0.9518072289156626,
+              "session_coverage": 1.0
+            },
+            "seed": 1038
+          },
+          "conversation_1": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 1,
+              "continuation": 0.9404773691845497,
+              "fork_probability": 0.19924936146251254,
+              "growth_blocks": 12,
+              "initial_blocks": 2,
+              "max_turns": 4,
+              "tenants": 4
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.22330197456838624,
+              "distinct_blocks_to_capacity": 35.46875,
+              "largest_tenant_share": 0.4140625,
+              "mean_children": 1.1237623762376239,
+              "next_request_reuse_fraction": 0.9770580296896086,
+              "output_p95": 369.0,
+              "output_to_capacity": 0.3782806396484375,
+              "prompt_p50": 163.0,
+              "prompt_p95": 732.0,
+              "requests_per_known_session": 2.327272727272727,
+              "reuse_depth_p95": 33.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.40855990902512146,
+              "second_half_new_fraction": 0.9736842105263158,
+              "session_coverage": 1.0
+            },
+            "seed": 1039
+          },
+          "conversation_2": {
+            "parameters": {
+              "active_sessions": 8,
+              "arrival_gap": 4,
+              "continuation": 0.4031946306835087,
+              "fork_probability": 0.06639741474537098,
+              "growth_blocks": 20,
+              "initial_blocks": 12,
+              "max_turns": 6,
+              "tenants": 4
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.4776811594202899,
+              "distinct_blocks_to_capacity": 75.84375,
+              "largest_tenant_share": 0.3515625,
+              "mean_children": 1.0538428137212332,
+              "next_request_reuse_fraction": 0.4541509979751229,
+              "output_p95": 609.0,
+              "output_to_capacity": 0.6300506591796875,
+              "prompt_p50": 597.5,
+              "prompt_p95": 1735.0,
+              "requests_per_known_session": 3.282051282051282,
+              "reuse_depth_p95": 78.0,
+              "reuse_distance_p50": 2.0,
+              "reuse_token_fraction": 0.5937949543746646,
+              "second_half_new_fraction": 0.8979441997063142,
+              "session_coverage": 1.0
+            },
+            "seed": 1040
+          },
+          "conversation_3": {
+            "parameters": {
+              "active_sessions": 16,
+              "arrival_gap": 10,
+              "continuation": 0.5266691480819676,
+              "fork_probability": 0.02174949498266196,
+              "growth_blocks": 4,
+              "initial_blocks": 24,
+              "max_turns": 10,
+              "tenants": 4
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.5412506422629876,
+              "distinct_blocks_to_capacity": 43.5625,
+              "largest_tenant_share": 0.34375,
+              "mean_children": 1.0959119496855345,
+              "next_request_reuse_fraction": 0.505830444374409,
+              "output_p95": 117.0,
+              "output_to_capacity": 0.132659912109375,
+              "prompt_p50": 564.5,
+              "prompt_p95": 1097.0,
+              "requests_per_known_session": 4,
+              "reuse_depth_p95": 51.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.7050034022579884,
+              "second_half_new_fraction": 0.5313351498637602,
+              "session_coverage": 1.0
+            },
+            "seed": 1041
+          },
+          "conversation_4": {
+            "parameters": {
+              "active_sessions": 4,
+              "arrival_gap": 4,
+              "continuation": 0.9307930542507998,
+              "fork_probability": 0.12232448420023123,
+              "growth_blocks": 20,
+              "initial_blocks": 2,
+              "max_turns": 8,
+              "tenants": 4
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.5607133289962114,
+              "distinct_blocks_to_capacity": 71.90625,
+              "largest_tenant_share": 0.3203125,
+              "mean_children": 1.0555045871559634,
+              "next_request_reuse_fraction": 0.9666899604006522,
+              "output_p95": 625.0,
+              "output_to_capacity": 0.7022857666015625,
+              "prompt_p50": 681.5,
+              "prompt_p95": 1996.0,
+              "requests_per_known_session": 4.571428571428571,
+              "reuse_depth_p95": 99.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.6571505108874517,
+              "second_half_new_fraction": 0.9572784810126582,
+              "session_coverage": 1.0
+            },
+            "seed": 1042
+          },
+          "conversation_5": {
+            "parameters": {
+              "active_sessions": 8,
+              "arrival_gap": 4,
+              "continuation": 0.9362783404157848,
+              "fork_probability": 0.08051551257120718,
+              "growth_blocks": 12,
+              "initial_blocks": 6,
+              "max_turns": 10,
+              "tenants": 16
+            },
+            "profile": {
+              "deep_reuse_token_fraction": 0.5584090078970239,
+              "distinct_blocks_to_capacity": 47.0,
+              "largest_tenant_share": 0.140625,
+              "mean_children": 1.0882778581765558,
+              "next_request_reuse_fraction": 0.9875070982396366,
+              "output_p95": 367.0,
+              "output_to_capacity": 0.356231689453125,
+              "prompt_p50": 430.0,
+              "prompt_p95": 1639.0,
+              "requests_per_known_session": 5.333333333333333,
+              "reuse_depth_p95": 81.0,
+              "reuse_distance_p50": 1.0,
+              "reuse_token_fraction": 0.7097497386551129,
+              "second_half_new_fraction": 0.8281430219146482,
+              "session_coverage": 1.0
+            },
+            "seed": 1043
+          }
+        }
+      }
+    },
+    "original_coverage": {
+      "deep_reuse_token_fraction": {
+        "max": 0.35003100668366294,
+        "min": 0.0,
+        "status": "above"
+      },
+      "distinct_blocks_to_capacity": {
+        "max": 9.3125,
+        "min": 1.3125,
+        "status": "above"
+      },
+      "largest_tenant_share": {
+        "max": 1.0,
+        "min": 0.5,
+        "status": "below"
+      },
+      "mean_children": {
+        "max": 9.466666666666667,
+        "min": 1.7426900584795322,
+        "status": "below"
+      },
+      "next_request_reuse_fraction": {
+        "max": 0.34297520661157027,
+        "min": 0.0,
+        "status": "above"
+      },
+      "output_p95": {
+        "max": 1024.0,
+        "min": 187.0,
+        "status": "within"
+      },
+      "output_to_capacity": {
+        "max": 1.0390625,
+        "min": 0.2659454345703125,
+        "status": "within"
+      },
+      "prompt_p50": {
+        "max": 218.0,
+        "min": 36.0,
+        "status": "above"
+      },
+      "prompt_p95": {
+        "max": 403.0,
+        "min": 39.0,
+        "status": "above"
+      },
+      "requests_per_known_session": {
+        "max": 12.8,
+        "min": 10.666666666666666,
+        "status": "below"
+      },
+      "reuse_depth_p95": {
+        "max": 20.0,
+        "min": 2.0,
+        "status": "above"
+      },
+      "reuse_distance_p50": {
+        "max": 10.0,
+        "min": 4.0,
+        "status": "below"
+      },
+      "reuse_token_fraction": {
+        "max": 0.9010389153019898,
+        "min": 0.8397310778572977,
+        "status": "below"
+      },
+      "second_half_new_fraction": {
+        "max": 0.8589743589743589,
+        "min": 0.0,
+        "status": "above"
+      },
+      "session_coverage": {
+        "max": 1.0,
+        "min": 1.0,
+        "status": "within"
+      }
+    }
+  },
+  "runs": [
+    {
+      "budget": 8,
+      "evaluation": [
+        {
+          "capacity_tokens": 256,
+          "identity": {
+            "evaluation_context_sha256": "f05feb6d3df8d3e5420a759e0440da7051fb679fb328ed229a17f45edc0f6aa0",
+            "panel_sha256": "10a641adac04ef9ae7d4fbc06d2da3d1bbe9eda777a421f2466fad6830937eea",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 126,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7220708446866485,
+              "churn": 1976.1904761904761,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.2831858407079646,
+              "hit_rate": 0.1019136340691111,
+              "recompute_tokens": 97851,
+              "reject_regret": 0.04948832086641274,
+              "savings": -0.07676478679504814,
+              "score": -35.081775454886916,
+              "worst_quarter": 0.08048222822697984
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8316831683168316,
+              "churn": 3206.3492063492063,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.1657932173833234,
+              "recompute_tokens": 90891,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00017606602475928474,
+              "score": -19.966313920462625,
+              "worst_quarter": 0.14167532737476615
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8316831683168316,
+              "churn": 3206.3492063492063,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.1657932173833234,
+              "recompute_tokens": 90891,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00017606602475928474,
+              "score": -19.966313920462625,
+              "worst_quarter": 0.14167532737476615
+            },
+            "randomized": {
+              "accept_regret": 0.0014684961681428112,
+              "admission_rate": 0.805940594059406,
+              "churn": 3103.1746031746034,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16608691661695196,
+              "recompute_tokens": 90859,
+              "reject_regret": 0.0,
+              "savings": 0.00017606602475928474,
+              "score": -19.396479153744906,
+              "worst_quarter": 0.14300561213884846
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0014684961681428112,
+              "admission_rate": 0.805940594059406,
+              "churn": 3103.1746031746034,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16608691661695196,
+              "recompute_tokens": 90859,
+              "reject_regret": 0.0,
+              "savings": 0.00017606602475928474,
+              "score": -19.396479153744906,
+              "worst_quarter": 0.14300561213884846
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7477064220183486,
+              "churn": 2460.3174603174602,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.2989656322989656,
+              "hit_rate": 0.13040245973108164,
+              "recompute_tokens": 94747,
+              "reject_regret": 0.020265247120370797,
+              "savings": -0.042607977991746905,
+              "score": -28.83167888617565,
+              "worst_quarter": 0.06850966535023903
+            }
+          },
+          "window": 1
+        },
+        {
+          "capacity_tokens": 512,
+          "identity": {
+            "evaluation_context_sha256": "a5524838f990cdb4031ff807f9b73b642fbd8ea717c691c2e6015d158ddea5f4",
+            "panel_sha256": "cbc5760fd58580e3c4782b29e3845737fcb2ceaf329e74beed0ae60d9afa08a3",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 126,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7220708446866485,
+              "churn": 1849.2063492063492,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.2831858407079646,
+              "hit_rate": 0.1019136340691111,
+              "recompute_tokens": 97851,
+              "reject_regret": 0.04948832086641274,
+              "savings": -0.2930426164519326,
+              "score": -35.28132471898195,
+              "worst_quarter": 0.08048222822697984
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9080882352941176,
+              "churn": 5626.984126984127,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.3053003533568905,
+              "recompute_tokens": 75691,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00021143045920052857,
+              "score": 12.885436105426507,
+              "worst_quarter": 0.2567449594678861
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9080882352941176,
+              "churn": 5626.984126984127,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.3053003533568905,
+              "recompute_tokens": 75691,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00021143045920052857,
+              "score": 12.885436105426507,
+              "worst_quarter": 0.2567449594678861
+            },
+            "randomized": {
+              "accept_regret": 0.00029369923362856226,
+              "admission_rate": 0.8921568627450981,
+              "churn": 5523.809523809524,
+              "eviction_regret": 0.00264329310265706,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.305594052590519,
+              "recompute_tokens": 75659,
+              "reject_regret": 0.0,
+              "savings": 0.00021143045920052857,
+              "score": 13.09222560473393,
+              "worst_quarter": 0.2580752442319684
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.00029369923362856226,
+              "admission_rate": 0.8921568627450981,
+              "churn": 5523.809523809524,
+              "eviction_regret": 0.00264329310265706,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.305594052590519,
+              "recompute_tokens": 75659,
+              "reject_regret": 0.0,
+              "savings": 0.00021143045920052857,
+              "score": 13.09222560473393,
+              "worst_quarter": 0.2580752442319684
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8401162790697675,
+              "churn": 4333.333333333333,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.40184177480117206,
+              "hit_rate": 0.23290349226744986,
+              "recompute_tokens": 83579,
+              "reject_regret": 0.023789637923913542,
+              "savings": -0.10444664684506112,
+              "score": -5.452868590928468,
+              "worst_quarter": 0.1050924963625026
+            }
+          },
+          "window": 1
+        },
+        {
+          "capacity_tokens": 1024,
+          "identity": {
+            "evaluation_context_sha256": "8bf911e815b4a3876b60cb788463102a98d281a707e7743fc1137caf4eaada66",
+            "panel_sha256": "c049149eebd912e9842c0a2c313db5f78a21aa75bf08f9ad39d76f4f9142e08b",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 126,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7174515235457064,
+              "churn": 1547.6190476190477,
+              "eviction_regret": 0.001174796934514249,
+              "fairness_gap": 0.2831858407079646,
+              "hit_rate": 0.10279473176999679,
+              "recompute_tokens": 97755,
+              "reject_regret": 0.04948832086641274,
+              "savings": -0.8544057668595276,
+              "score": -33.43424663693093,
+              "worst_quarter": 0.08048222822697984
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9623188405797102,
+              "churn": 10031.746031746032,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5160295534853839,
+              "recompute_tokens": 52731,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.0003035189225078251,
+              "score": 64.16307266151397,
+              "worst_quarter": 0.40174599875285805
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9623188405797102,
+              "churn": 10031.746031746032,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5160295534853839,
+              "recompute_tokens": 52731,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.0003035189225078251,
+              "score": 64.16307266151397,
+              "worst_quarter": 0.40174599875285805
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9528985507246377,
+              "churn": 9928.57142857143,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.26258424497281,
+              "worst_quarter": 0.4024111411348992
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9528985507246377,
+              "churn": 9928.57142857143,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.26258424497281,
+              "worst_quarter": 0.4024111411348992
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9010791366906474,
+              "churn": 7444.444444444444,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7166178317287568,
+              "hit_rate": 0.38107475563305954,
+              "recompute_tokens": 67435,
+              "reject_regret": 0.04008994539029875,
+              "savings": -0.2792374087071991,
+              "score": 30.640638421436197,
+              "worst_quarter": 0.14034504261068384
+            }
+          },
+          "window": 1
+        },
+        {
+          "capacity_tokens": 256,
+          "identity": {
+            "evaluation_context_sha256": "d0552e01dc78b471b2c6fa3a40d889d68993c3baf0bd9e8b5f5a1e791339020c",
+            "panel_sha256": "90a20d99e69350594d75f2c6e65f19312df00e9626d98e74f59014ee60da6d85",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 127,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.75,
+              "churn": 2330.7086614173227,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.2608695652173913,
+              "hit_rate": 0.06892854808132313,
+              "recompute_tokens": 142426,
+              "reject_regret": 0.024475387330849186,
+              "savings": -0.04397988653189275,
+              "score": -31.564264000539968,
+              "worst_quarter": 0.053332115705120885
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8609271523178808,
+              "churn": 3968.503937007874,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10825652088644833,
+              "recompute_tokens": 136410,
+              "reject_regret": 0.0,
+              "savings": 0.00011727969741838066,
+              "score": -23.02513293782047,
+              "worst_quarter": 0.08036346202141503
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8609271523178808,
+              "churn": 3968.503937007874,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10825652088644833,
+              "recompute_tokens": 136410,
+              "reject_regret": 0.0,
+              "savings": 0.00011727969741838066,
+              "score": -23.02513293782047,
+              "worst_quarter": 0.08036346202141503
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8413223140495868,
+              "churn": 3881.8897637795276,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.1080473295417402,
+              "recompute_tokens": 136442,
+              "reject_regret": 0.0002091913447081127,
+              "savings": -0.00011727969741838066,
+              "score": -23.003726586101152,
+              "worst_quarter": 0.07999817355768134
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8413223140495868,
+              "churn": 3881.8897637795276,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.1080473295417402,
+              "recompute_tokens": 136442,
+              "reject_regret": 0.0002091913447081127,
+              "savings": -0.00011727969741838066,
+              "score": -23.003726586101152,
+              "worst_quarter": 0.07999817355768134
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7555066079295154,
+              "churn": 2574.803149606299,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.23692003948667326,
+              "hit_rate": 0.08116624174674773,
+              "recompute_tokens": 140554,
+              "reject_regret": 0.010982545597175916,
+              "savings": -0.03025816193394221,
+              "score": -28.44621710272534,
+              "worst_quarter": 0.05479326956005571
+            }
+          },
+          "window": 2
+        },
+        {
+          "capacity_tokens": 512,
+          "identity": {
+            "evaluation_context_sha256": "14eb516b5e598c03d407bd7a5e93f985dc54757814fb422c82608f665fb3fe8d",
+            "panel_sha256": "d86a956c5eeb3a887a3de15d7436f3abad45c0453b8db2345fef2e8190c0a35e",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 127,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.75,
+              "churn": 2204.7244094488187,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.2608695652173913,
+              "hit_rate": 0.06892854808132313,
+              "recompute_tokens": 142426,
+              "reject_regret": 0.024475387330849186,
+              "savings": -0.15836817020999724,
+              "score": -31.93609505279199,
+              "worst_quarter": 0.053332115705120885
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9265010351966874,
+              "churn": 6795.275590551181,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.19632607700856378,
+              "recompute_tokens": 122938,
+              "reject_regret": 0.0,
+              "savings": 0.00013012996730484572,
+              "score": -3.22969920746567,
+              "worst_quarter": 0.1402707700737426
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9265010351966874,
+              "churn": 6795.275590551181,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.19632607700856378,
+              "recompute_tokens": 122938,
+              "reject_regret": 0.0,
+              "savings": 0.00013012996730484572,
+              "score": -3.22969920746567,
+              "worst_quarter": 0.1402707700737426
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9141675284384695,
+              "churn": 6708.6614173228345,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.19611688566385566,
+              "recompute_tokens": 122970,
+              "reject_regret": 0.0002091913447081127,
+              "savings": -0.00013012996730484572,
+              "score": -3.2389646669400105,
+              "worst_quarter": 0.1399054816100089
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9141675284384695,
+              "churn": 6708.6614173228345,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.19611688566385566,
+              "recompute_tokens": 122970,
+              "reject_regret": 0.0002091913447081127,
+              "savings": -0.00013012996730484572,
+              "score": -3.2389646669400105,
+              "worst_quarter": 0.1399054816100089
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8374816983894583,
+              "churn": 4251.968503937008,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.28440366972477066,
+              "hit_rate": 0.14559717591684643,
+              "recompute_tokens": 130698,
+              "reject_regret": 0.012133097993070536,
+              "savings": -0.06298290417554532,
+              "score": -13.61184815257694,
+              "worst_quarter": 0.09570557749823064
+            }
+          },
+          "window": 2
+        },
+        {
+          "capacity_tokens": 1024,
+          "identity": {
+            "evaluation_context_sha256": "b974578dbf27b2b3660b517883ffb6a3a10a967d72a9de21553154b81e853d40",
+            "panel_sha256": "d464a3c7b386259073a914d291b9aa716318c5958a2eb3bd059487e8d0716817",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 127,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.75,
+              "churn": 1952.755905511811,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.2608695652173913,
+              "hit_rate": 0.06892854808132313,
+              "recompute_tokens": 142426,
+              "reject_regret": 0.024475387330849186,
+              "savings": -0.40059002851804504,
+              "score": -32.35573295461928,
+              "worst_quarter": 0.053332115705120885
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9650856389986825,
+              "churn": 11031.496062992126,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.084859356487712,
+              "worst_quarter": 0.24437798223784846
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9650856389986825,
+              "churn": 11031.496062992126,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.084859356487712,
+              "worst_quarter": 0.24437798223784846
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9572086899275839,
+              "churn": 10944.88188976378,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3351245342223966,
+              "recompute_tokens": 101706,
+              "reject_regret": 0.0002091913447081127,
+              "savings": -0.0001573409381453437,
+              "score": 29.089031538359354,
+              "worst_quarter": 0.24437798223784846
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9572086899275839,
+              "churn": 10944.88188976378,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3351245342223966,
+              "recompute_tokens": 101706,
+              "reject_regret": 0.0002091913447081127,
+              "savings": -0.0001573409381453437,
+              "score": 29.089031538359354,
+              "worst_quarter": 0.24437798223784846
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8962616822429906,
+              "churn": 7047.244094488189,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.35819393786945036,
+              "hit_rate": 0.24412629927436752,
+              "recompute_tokens": 115626,
+              "reject_regret": 0.017049094593711185,
+              "savings": -0.13704395712459436,
+              "score": 9.01967662973021,
+              "worst_quarter": 0.16474509714390081
+            }
+          },
+          "window": 2
+        }
+      ],
+      "objective": "robust-savings",
+      "search_seed": 11,
+      "searches": {
+        "fixed": {
+          "lru_misses": {
+            "agentic_tool_workflows": 19074,
+            "conversation_0": 51725,
+            "conversation_1": 43342,
+            "conversation_2": 54749,
+            "conversation_3": 60682,
+            "conversation_4": 58251,
+            "conversation_5": 52847,
+            "reasoning_burst": 1373,
+            "rolling_template_versions": 851
+          },
+          "panels": {
+            "agentic_tool_workflows": "71d6cc0dd328bef12e41d81874a755189c9ec370e9437b08dda22b1da4786d3a",
+            "conversation_0": "77ad9cab03f97219b2b0355731195fa14cc7f6fbeaae90ea5162f6a0602d66c6",
+            "conversation_1": "3448678746696c240cd1ea896eb3d5800b5ec1bd48f35d851862039f82c87f91",
+            "conversation_2": "f13bcb870ebd9acafdf0f2ef5a0453a02cff36e8f70999e9f1faae316bce231e",
+            "conversation_3": "a246196272e77684397a656d0de52ddd7414845e829074f5a2f64253af116eac",
+            "conversation_4": "f084b323a45562fdc028a46d80b786fd7de816afa4dba20f981f7a482b365917",
+            "conversation_5": "857c89fb5c08eedba6083f87874f45d817a8849182900d7967817013ba2df153",
+            "reasoning_burst": "7e54e0a25e60131783920e92546dd85d5fd83c53485855bd3c194719da76bc58",
+            "rolling_template_versions": "c9379785757afa6e6aaa1090ebeba28eab874a67e451fba0b973e1a8e70b9b56"
+          },
+          "winner": {
+            "admission_cost": 1.5,
+            "admission_cost_divisor": 96.0,
+            "admission_deep_penalty": 0.0,
+            "admission_depth_threshold": 0.0,
+            "admission_descendant": 0.35,
+            "admission_frequency": 0.95,
+            "admission_priority": 0.2,
+            "admission_threshold": 0.7,
+            "eviction_age": 0.85,
+            "eviction_descendant": 0.2,
+            "eviction_frequency": 1.8,
+            "eviction_priority": 0.55,
+            "frequency_half_life": 12.0,
+            "hit_weight": 2.5,
+            "priority_half_life": 1.5
+          }
+        },
+        "original": {
+          "lru_misses": {
+            "agentic_tool_workflows": 19074,
+            "reasoning_burst": 1373,
+            "rolling_template_versions": 851
+          },
+          "panels": {
+            "agentic_tool_workflows": "71d6cc0dd328bef12e41d81874a755189c9ec370e9437b08dda22b1da4786d3a",
+            "reasoning_burst": "7e54e0a25e60131783920e92546dd85d5fd83c53485855bd3c194719da76bc58",
+            "rolling_template_versions": "c9379785757afa6e6aaa1090ebeba28eab874a67e451fba0b973e1a8e70b9b56"
+          },
+          "winner": {
+            "admission_cost": 1.5,
+            "admission_cost_divisor": 96.0,
+            "admission_deep_penalty": 0.2,
+            "admission_depth_threshold": 0.24,
+            "admission_descendant": 0.35,
+            "admission_frequency": 0.95,
+            "admission_priority": 0.2,
+            "admission_threshold": 0.7,
+            "eviction_age": 0.85,
+            "eviction_descendant": 0.2,
+            "eviction_frequency": 1.8,
+            "eviction_priority": 0.55,
+            "frequency_half_life": 12.0,
+            "hit_weight": 2.5,
+            "priority_half_life": 1.5
+          }
+        },
+        "randomized": {
+          "lru_misses": {
+            "agentic_tool_workflows": 19074,
+            "conversation_0": 12504,
+            "conversation_1": 20363,
+            "conversation_2": 80366,
+            "conversation_3": 51435,
+            "conversation_4": 74332,
+            "conversation_5": 45221,
+            "reasoning_burst": 1373,
+            "rolling_template_versions": 851
+          },
+          "panels": {
+            "agentic_tool_workflows": "71d6cc0dd328bef12e41d81874a755189c9ec370e9437b08dda22b1da4786d3a",
+            "conversation_0": "502fd5a6d5721c5ad727b488bfe7ef2d1676942c69a1c8e2dcb825220b275927",
+            "conversation_1": "690304738ff97ccd2068c275f304a158f2f274665f0fb065a1480f1991321be3",
+            "conversation_2": "9878f392c9060588bad4f9f3d772ee3f5e109c09659460eec2fd976a9dfbbd8e",
+            "conversation_3": "f8c4d6ef6ca859e231fd16cc6305e230925ce9e35de6eaabf721ed11ea6c7d11",
+            "conversation_4": "9f501af30a1bfc11910f43ea759991bf554bc33ced99c0cacde0ac1ab8b26f0a",
+            "conversation_5": "ae51f9a61b330e278f651c68c5f4e758ca309cc40be222c77af7d2ac77730b95",
+            "reasoning_burst": "7e54e0a25e60131783920e92546dd85d5fd83c53485855bd3c194719da76bc58",
+            "rolling_template_versions": "c9379785757afa6e6aaa1090ebeba28eab874a67e451fba0b973e1a8e70b9b56"
+          },
+          "winner": {
+            "admission_cost": 1.5,
+            "admission_cost_divisor": 96.0,
+            "admission_deep_penalty": 0.0,
+            "admission_depth_threshold": 0.0,
+            "admission_descendant": 0.35,
+            "admission_frequency": 0.95,
+            "admission_priority": 0.2,
+            "admission_threshold": 1.0234263193829172,
+            "eviction_age": 0.85,
+            "eviction_descendant": 0.2,
+            "eviction_frequency": 1.8,
+            "eviction_priority": 0.55,
+            "frequency_half_life": 12.0,
+            "hit_weight": 2.5,
+            "priority_half_life": 1.5
+          }
+        }
+      },
+      "synthetic_replay": {
+        "families": {
+          "agentic_tool_workflows": {
+            "capacity_tokens": 512,
+            "identity": {
+              "evaluation_context_sha256": "16f8160208c9664e1d08950d541b8a66443158186312cf5c3066f810f7c92c31",
+              "panel_sha256": "cfc59f38ee34f12498e714cecd13d73aa3f001462fa7d5d16ab06bf56e58c57f",
+              "verifier_version": "1.0.0"
+            },
+            "requests": 128,
+            "scores": {
+              "fixed": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "fixed_adaptive": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "lru": {
+                "accept_regret": 0.7987321711568938,
+                "admission_rate": 0.9068767908309455,
+                "churn": 4695.3125,
+                "eviction_regret": 0.5980844759870461,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3450699372975953,
+                "recompute_tokens": 19010,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 18.753575114609234,
+                "worst_quarter": 0.22763296094719757
+              },
+              "original": {
+                "accept_regret": 0.20671122441948597,
+                "admission_rate": 0.6905940594059405,
+                "churn": 1929.6875,
+                "eviction_regret": 0.09370908840350031,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.42830565699717493,
+                "recompute_tokens": 16594,
+                "reject_regret": 0.38310480259078067,
+                "savings": 0.12709100473435034,
+                "score": 37.938365375353875,
+                "worst_quarter": 0.3024921226009739
+              },
+              "original_adaptive": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.8992481203007519,
+                "churn": 4421.875,
+                "eviction_regret": 0.201198925101633,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.011024598635705918,
+                "savings": 0.026933193056286164,
+                "score": 23.77374686174282,
+                "worst_quarter": 0.22916069894013177
+              },
+              "original_consecutive": {
+                "accept_regret": 0.20671122441948597,
+                "admission_rate": 0.6905940594059405,
+                "churn": 1929.6875,
+                "eviction_regret": 0.09370908840350031,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.42830565699717493,
+                "recompute_tokens": 16594,
+                "reject_regret": 0.38310480259078067,
+                "savings": 0.12709100473435034,
+                "score": 37.938365375353875,
+                "worst_quarter": 0.3024921226009739
+              },
+              "randomized": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "randomized_adaptive": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "tinylfu_lru": {
+                "accept_regret": 0.5440639426720871,
+                "admission_rate": 0.7974683544303798,
+                "churn": 3687.5,
+                "eviction_regret": 0.2993178529594157,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.34782608695652173,
+                "savings": 0.026933193056286164,
+                "score": 22.14082279028548,
+                "worst_quarter": 0.22457748496132912
+              }
+            },
+            "window": 1
+          },
+          "reasoning_burst": {
+            "capacity_tokens": 512,
+            "identity": {
+              "evaluation_context_sha256": "4f827b1212faec38fa5d744f954c7754886ee11e30455ff03f6d8efcff80151b",
+              "panel_sha256": "f2af54a2dfb0808cfe5275e0875542f1fcf6c7e8668f0b9677c7c00618abab7b",
+              "verifier_version": "1.0.0"
+            },
+            "requests": 128,
+            "scores": {
+              "fixed": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "fixed_adaptive": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "lru": {
+                "accept_regret": 0.04631097024123965,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.05564359922521571,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 127.44629712648566,
+                "worst_quarter": 0.5846802529866479
+              },
+              "original": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "original_adaptive": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "original_consecutive": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "randomized": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "randomized_adaptive": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "tinylfu_lru": {
+                "accept_regret": 0.03151963373833421,
+                "admission_rate": 0.7094017094017094,
+                "churn": 398.4375,
+                "eviction_regret": 0.035217467864060575,
+                "fairness_gap": 0.05156743213995574,
+                "hit_rate": 0.7386863884486705,
+                "recompute_tokens": 1484,
+                "reject_regret": 0.2135939425955274,
+                "savings": -0.0808448652585579,
+                "score": 125.35999040403149,
+                "worst_quarter": 0.5846802529866479
+              }
+            },
+            "window": 1
+          },
+          "rolling_template_versions": {
+            "capacity_tokens": 512,
+            "identity": {
+              "evaluation_context_sha256": "72e552db5544f2ecd0dfcc2ba33bf4915e8571c71fc2d414917f65487829ea94",
+              "panel_sha256": "5edf45126ada3194880f8e1f90af1a7231c589a5b8c7495883eb511fd12020a9",
+              "verifier_version": "1.0.0"
+            },
+            "requests": 128,
+            "scores": {
+              "fixed": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "fixed_adaptive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "lru": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 914.0625,
+                "eviction_regret": 0.05898937323790935,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8154413359358057,
+                "recompute_tokens": 851,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 114.33118220782012,
+                "worst_quarter": 0.7902946273830156
+              },
+              "original": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "original_adaptive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "original_consecutive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "randomized": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "randomized_adaptive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "tinylfu_lru": {
+                "accept_regret": 0.0,
+                "admission_rate": 0.09859154929577464,
+                "churn": 0.0,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 148.2896288611294,
+                "worst_quarter": 0.7902946273830156
+              }
+            },
+            "window": 1
+          }
+        },
+        "seed": 2003
+      }
+    },
+    {
+      "budget": 8,
+      "evaluation": [
+        {
+          "capacity_tokens": 256,
+          "identity": {
+            "evaluation_context_sha256": "f05feb6d3df8d3e5420a759e0440da7051fb679fb328ed229a17f45edc0f6aa0",
+            "panel_sha256": "10a641adac04ef9ae7d4fbc06d2da3d1bbe9eda777a421f2466fad6830937eea",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 126,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7220708446866485,
+              "churn": 1976.1904761904761,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.2831858407079646,
+              "hit_rate": 0.1019136340691111,
+              "recompute_tokens": 97851,
+              "reject_regret": 0.04948832086641274,
+              "savings": -0.07676478679504814,
+              "score": -35.081775454886916,
+              "worst_quarter": 0.08048222822697984
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8316831683168316,
+              "churn": 3206.3492063492063,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.1657932173833234,
+              "recompute_tokens": 90891,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00017606602475928474,
+              "score": -19.966313920462625,
+              "worst_quarter": 0.14167532737476615
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8316831683168316,
+              "churn": 3206.3492063492063,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.1657932173833234,
+              "recompute_tokens": 90891,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00017606602475928474,
+              "score": -19.966313920462625,
+              "worst_quarter": 0.14167532737476615
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8336633663366336,
+              "churn": 3214.285714285714,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.37370704037370706,
+              "hit_rate": 0.16594006700013766,
+              "recompute_tokens": 90875,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -19.934799395621987,
+              "worst_quarter": 0.1423404697568073
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7477064220183486,
+              "churn": 2460.3174603174602,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.2989656322989656,
+              "hit_rate": 0.13040245973108164,
+              "recompute_tokens": 94747,
+              "reject_regret": 0.020265247120370797,
+              "savings": -0.042607977991746905,
+              "score": -28.83167888617565,
+              "worst_quarter": 0.06850966535023903
+            }
+          },
+          "window": 1
+        },
+        {
+          "capacity_tokens": 512,
+          "identity": {
+            "evaluation_context_sha256": "a5524838f990cdb4031ff807f9b73b642fbd8ea717c691c2e6015d158ddea5f4",
+            "panel_sha256": "cbc5760fd58580e3c4782b29e3845737fcb2ceaf329e74beed0ae60d9afa08a3",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 126,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7220708446866485,
+              "churn": 1849.2063492063492,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.2831858407079646,
+              "hit_rate": 0.1019136340691111,
+              "recompute_tokens": 97851,
+              "reject_regret": 0.04948832086641274,
+              "savings": -0.2930426164519326,
+              "score": -35.28132471898195,
+              "worst_quarter": 0.08048222822697984
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9080882352941176,
+              "churn": 5626.984126984127,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.3053003533568905,
+              "recompute_tokens": 75691,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00021143045920052857,
+              "score": 12.885436105426507,
+              "worst_quarter": 0.2567449594678861
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9080882352941176,
+              "churn": 5626.984126984127,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.3053003533568905,
+              "recompute_tokens": 75691,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.00021143045920052857,
+              "score": 12.885436105426507,
+              "worst_quarter": 0.2567449594678861
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9093137254901961,
+              "churn": 5634.920634920635,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.5605605605605606,
+              "hit_rate": 0.30544720297370476,
+              "recompute_tokens": 75675,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 12.92145803666375,
+              "worst_quarter": 0.25741010184992724
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8401162790697675,
+              "churn": 4333.333333333333,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.40184177480117206,
+              "hit_rate": 0.23290349226744986,
+              "recompute_tokens": 83579,
+              "reject_regret": 0.023789637923913542,
+              "savings": -0.10444664684506112,
+              "score": -5.452868590928468,
+              "worst_quarter": 0.1050924963625026
+            }
+          },
+          "window": 1
+        },
+        {
+          "capacity_tokens": 1024,
+          "identity": {
+            "evaluation_context_sha256": "8bf911e815b4a3876b60cb788463102a98d281a707e7743fc1137caf4eaada66",
+            "panel_sha256": "c049149eebd912e9842c0a2c313db5f78a21aa75bf08f9ad39d76f4f9142e08b",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 126,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7174515235457064,
+              "churn": 1547.6190476190477,
+              "eviction_regret": 0.001174796934514249,
+              "fairness_gap": 0.2831858407079646,
+              "hit_rate": 0.10279473176999679,
+              "recompute_tokens": 97755,
+              "reject_regret": 0.04948832086641274,
+              "savings": -0.8544057668595276,
+              "score": -33.43424663693093,
+              "worst_quarter": 0.08048222822697984
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9623188405797102,
+              "churn": 10031.746031746032,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5160295534853839,
+              "recompute_tokens": 52731,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.0003035189225078251,
+              "score": 64.16307266151397,
+              "worst_quarter": 0.40174599875285805
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9623188405797102,
+              "churn": 10031.746031746032,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5160295534853839,
+              "recompute_tokens": 52731,
+              "reject_regret": 0.0004405488504428434,
+              "savings": -0.0003035189225078251,
+              "score": 64.16307266151397,
+              "worst_quarter": 0.40174599875285805
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9630434782608696,
+              "churn": 10039.682539682539,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7759373318184536,
+              "hit_rate": 0.5161764031021981,
+              "recompute_tokens": 52715,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 64.2021179941233,
+              "worst_quarter": 0.4024111411348992
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9010791366906474,
+              "churn": 7444.444444444444,
+              "eviction_regret": 0.0029369923362856224,
+              "fairness_gap": 0.7166178317287568,
+              "hit_rate": 0.38107475563305954,
+              "recompute_tokens": 67435,
+              "reject_regret": 0.04008994539029875,
+              "savings": -0.2792374087071991,
+              "score": 30.640638421436197,
+              "worst_quarter": 0.14034504261068384
+            }
+          },
+          "window": 1
+        },
+        {
+          "capacity_tokens": 256,
+          "identity": {
+            "evaluation_context_sha256": "d0552e01dc78b471b2c6fa3a40d889d68993c3baf0bd9e8b5f5a1e791339020c",
+            "panel_sha256": "90a20d99e69350594d75f2c6e65f19312df00e9626d98e74f59014ee60da6d85",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 127,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.75,
+              "churn": 2330.7086614173227,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.2608695652173913,
+              "hit_rate": 0.06892854808132313,
+              "recompute_tokens": 142426,
+              "reject_regret": 0.024475387330849186,
+              "savings": -0.04397988653189275,
+              "score": -31.564264000539968,
+              "worst_quarter": 0.053332115705120885
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8609271523178808,
+              "churn": 3968.503937007874,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10825652088644833,
+              "recompute_tokens": 136410,
+              "reject_regret": 0.0,
+              "savings": 0.00011727969741838066,
+              "score": -23.02513293782047,
+              "worst_quarter": 0.08036346202141503
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8609271523178808,
+              "churn": 3968.503937007874,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10825652088644833,
+              "recompute_tokens": 136410,
+              "reject_regret": 0.0,
+              "savings": 0.00011727969741838066,
+              "score": -23.02513293782047,
+              "worst_quarter": 0.08036346202141503
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8625827814569537,
+              "churn": 3976.3779527559054,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.45804540967423496,
+              "hit_rate": 0.10815192521409427,
+              "recompute_tokens": 136426,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -23.058625912190884,
+              "worst_quarter": 0.07999817355768134
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.7555066079295154,
+              "churn": 2574.803149606299,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.23692003948667326,
+              "hit_rate": 0.08116624174674773,
+              "recompute_tokens": 140554,
+              "reject_regret": 0.010982545597175916,
+              "savings": -0.03025816193394221,
+              "score": -28.44621710272534,
+              "worst_quarter": 0.05479326956005571
+            }
+          },
+          "window": 2
+        },
+        {
+          "capacity_tokens": 512,
+          "identity": {
+            "evaluation_context_sha256": "14eb516b5e598c03d407bd7a5e93f985dc54757814fb422c82608f665fb3fe8d",
+            "panel_sha256": "d86a956c5eeb3a887a3de15d7436f3abad45c0453b8db2345fef2e8190c0a35e",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 127,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.75,
+              "churn": 2204.7244094488187,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.2608695652173913,
+              "hit_rate": 0.06892854808132313,
+              "recompute_tokens": 142426,
+              "reject_regret": 0.024475387330849186,
+              "savings": -0.15836817020999724,
+              "score": -31.93609505279199,
+              "worst_quarter": 0.053332115705120885
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9265010351966874,
+              "churn": 6795.275590551181,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.19632607700856378,
+              "recompute_tokens": 122938,
+              "reject_regret": 0.0,
+              "savings": 0.00013012996730484572,
+              "score": -3.22969920746567,
+              "worst_quarter": 0.1402707700737426
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9265010351966874,
+              "churn": 6795.275590551181,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.19632607700856378,
+              "recompute_tokens": 122938,
+              "reject_regret": 0.0,
+              "savings": 0.00013012996730484572,
+              "score": -3.22969920746567,
+              "worst_quarter": 0.1402707700737426
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.927536231884058,
+              "churn": 6803.149606299213,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5229357798165137,
+              "hit_rate": 0.1962214813362097,
+              "recompute_tokens": 122954,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": -3.261066802028374,
+              "worst_quarter": 0.1399054816100089
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8374816983894583,
+              "churn": 4251.968503937008,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.28440366972477066,
+              "hit_rate": 0.14559717591684643,
+              "recompute_tokens": 130698,
+              "reject_regret": 0.012133097993070536,
+              "savings": -0.06298290417554532,
+              "score": -13.61184815257694,
+              "worst_quarter": 0.09570557749823064
+            }
+          },
+          "window": 2
+        },
+        {
+          "capacity_tokens": 1024,
+          "identity": {
+            "evaluation_context_sha256": "b974578dbf27b2b3660b517883ffb6a3a10a967d72a9de21553154b81e853d40",
+            "panel_sha256": "d464a3c7b386259073a914d291b9aa716318c5958a2eb3bd059487e8d0716817",
+            "verifier_version": "1.0.0"
+          },
+          "requests": 127,
+          "scores": {
+            "fixed": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "fixed_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "original": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.75,
+              "churn": 1952.755905511811,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.2608695652173913,
+              "hit_rate": 0.06892854808132313,
+              "recompute_tokens": 142426,
+              "reject_regret": 0.024475387330849186,
+              "savings": -0.40059002851804504,
+              "score": -32.35573295461928,
+              "worst_quarter": 0.053332115705120885
+            },
+            "original_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9650856389986825,
+              "churn": 11031.496062992126,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.084859356487712,
+              "worst_quarter": 0.24437798223784846
+            },
+            "original_consecutive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9650856389986825,
+              "churn": 11031.496062992126,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.084859356487712,
+              "worst_quarter": 0.24437798223784846
+            },
+            "randomized": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "randomized_adaptive": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.9657444005270093,
+              "churn": 11039.370078740158,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.5825688073394495,
+              "hit_rate": 0.3352291298947506,
+              "recompute_tokens": 101690,
+              "reject_regret": 0.0,
+              "savings": 0.0,
+              "score": 29.083393056916087,
+              "worst_quarter": 0.24437798223784846
+            },
+            "tinylfu_lru": {
+              "accept_regret": 0.0,
+              "admission_rate": 0.8962616822429906,
+              "churn": 7047.244094488189,
+              "eviction_regret": 0.0,
+              "fairness_gap": 0.35819393786945036,
+              "hit_rate": 0.24412629927436752,
+              "recompute_tokens": 115626,
+              "reject_regret": 0.017049094593711185,
+              "savings": -0.13704395712459436,
+              "score": 9.01967662973021,
+              "worst_quarter": 0.16474509714390081
+            }
+          },
+          "window": 2
+        }
+      ],
+      "objective": "robust-savings",
+      "search_seed": 23,
+      "searches": {
+        "fixed": {
+          "lru_misses": {
+            "agentic_tool_workflows": 19074,
+            "conversation_0": 51725,
+            "conversation_1": 43342,
+            "conversation_2": 54749,
+            "conversation_3": 60682,
+            "conversation_4": 58251,
+            "conversation_5": 52847,
+            "reasoning_burst": 1373,
+            "rolling_template_versions": 851
+          },
+          "panels": {
+            "agentic_tool_workflows": "71d6cc0dd328bef12e41d81874a755189c9ec370e9437b08dda22b1da4786d3a",
+            "conversation_0": "77ad9cab03f97219b2b0355731195fa14cc7f6fbeaae90ea5162f6a0602d66c6",
+            "conversation_1": "3448678746696c240cd1ea896eb3d5800b5ec1bd48f35d851862039f82c87f91",
+            "conversation_2": "f13bcb870ebd9acafdf0f2ef5a0453a02cff36e8f70999e9f1faae316bce231e",
+            "conversation_3": "a246196272e77684397a656d0de52ddd7414845e829074f5a2f64253af116eac",
+            "conversation_4": "f084b323a45562fdc028a46d80b786fd7de816afa4dba20f981f7a482b365917",
+            "conversation_5": "857c89fb5c08eedba6083f87874f45d817a8849182900d7967817013ba2df153",
+            "reasoning_burst": "7e54e0a25e60131783920e92546dd85d5fd83c53485855bd3c194719da76bc58",
+            "rolling_template_versions": "c9379785757afa6e6aaa1090ebeba28eab874a67e451fba0b973e1a8e70b9b56"
+          },
+          "winner": {
+            "admission_cost": 1.5,
+            "admission_cost_divisor": 96.0,
+            "admission_deep_penalty": 0.0,
+            "admission_depth_threshold": 0.0,
+            "admission_descendant": 0.35,
+            "admission_frequency": 0.95,
+            "admission_priority": 0.2,
+            "admission_threshold": 0.7,
+            "eviction_age": 0.85,
+            "eviction_descendant": 0.2,
+            "eviction_frequency": 1.8,
+            "eviction_priority": 0.55,
+            "frequency_half_life": 12.0,
+            "hit_weight": 2.5,
+            "priority_half_life": 1.5
+          }
+        },
+        "original": {
+          "lru_misses": {
+            "agentic_tool_workflows": 19074,
+            "reasoning_burst": 1373,
+            "rolling_template_versions": 851
+          },
+          "panels": {
+            "agentic_tool_workflows": "71d6cc0dd328bef12e41d81874a755189c9ec370e9437b08dda22b1da4786d3a",
+            "reasoning_burst": "7e54e0a25e60131783920e92546dd85d5fd83c53485855bd3c194719da76bc58",
+            "rolling_template_versions": "c9379785757afa6e6aaa1090ebeba28eab874a67e451fba0b973e1a8e70b9b56"
+          },
+          "winner": {
+            "admission_cost": 1.5,
+            "admission_cost_divisor": 96.0,
+            "admission_deep_penalty": 0.2,
+            "admission_depth_threshold": 0.24,
+            "admission_descendant": 0.35,
+            "admission_frequency": 0.95,
+            "admission_priority": 0.2,
+            "admission_threshold": 0.7,
+            "eviction_age": 0.85,
+            "eviction_descendant": 0.2,
+            "eviction_frequency": 2.7,
+            "eviction_priority": 0.55,
+            "frequency_half_life": 12.0,
+            "hit_weight": 2.5,
+            "priority_half_life": 1.5
+          }
+        },
+        "randomized": {
+          "lru_misses": {
+            "agentic_tool_workflows": 19074,
+            "conversation_0": 12504,
+            "conversation_1": 20363,
+            "conversation_2": 80366,
+            "conversation_3": 51435,
+            "conversation_4": 74332,
+            "conversation_5": 45221,
+            "reasoning_burst": 1373,
+            "rolling_template_versions": 851
+          },
+          "panels": {
+            "agentic_tool_workflows": "71d6cc0dd328bef12e41d81874a755189c9ec370e9437b08dda22b1da4786d3a",
+            "conversation_0": "502fd5a6d5721c5ad727b488bfe7ef2d1676942c69a1c8e2dcb825220b275927",
+            "conversation_1": "690304738ff97ccd2068c275f304a158f2f274665f0fb065a1480f1991321be3",
+            "conversation_2": "9878f392c9060588bad4f9f3d772ee3f5e109c09659460eec2fd976a9dfbbd8e",
+            "conversation_3": "f8c4d6ef6ca859e231fd16cc6305e230925ce9e35de6eaabf721ed11ea6c7d11",
+            "conversation_4": "9f501af30a1bfc11910f43ea759991bf554bc33ced99c0cacde0ac1ab8b26f0a",
+            "conversation_5": "ae51f9a61b330e278f651c68c5f4e758ca309cc40be222c77af7d2ac77730b95",
+            "reasoning_burst": "7e54e0a25e60131783920e92546dd85d5fd83c53485855bd3c194719da76bc58",
+            "rolling_template_versions": "c9379785757afa6e6aaa1090ebeba28eab874a67e451fba0b973e1a8e70b9b56"
+          },
+          "winner": {
+            "admission_cost": 1.5,
+            "admission_cost_divisor": 96.0,
+            "admission_deep_penalty": 0.0,
+            "admission_depth_threshold": 0.0,
+            "admission_descendant": 0.35,
+            "admission_frequency": 0.95,
+            "admission_priority": 0.2,
+            "admission_threshold": 0.7956060294366182,
+            "eviction_age": 0.85,
+            "eviction_descendant": 0.2,
+            "eviction_frequency": 1.8,
+            "eviction_priority": 0.55,
+            "frequency_half_life": 12.0,
+            "hit_weight": 2.5,
+            "priority_half_life": 1.5
+          }
+        }
+      },
+      "synthetic_replay": {
+        "families": {
+          "agentic_tool_workflows": {
+            "capacity_tokens": 512,
+            "identity": {
+              "evaluation_context_sha256": "16f8160208c9664e1d08950d541b8a66443158186312cf5c3066f810f7c92c31",
+              "panel_sha256": "cfc59f38ee34f12498e714cecd13d73aa3f001462fa7d5d16ab06bf56e58c57f",
+              "verifier_version": "1.0.0"
+            },
+            "requests": 128,
+            "scores": {
+              "fixed": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "fixed_adaptive": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "lru": {
+                "accept_regret": 0.7987321711568938,
+                "admission_rate": 0.9068767908309455,
+                "churn": 4695.3125,
+                "eviction_regret": 0.5980844759870461,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3450699372975953,
+                "recompute_tokens": 19010,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 18.753575114609234,
+                "worst_quarter": 0.22763296094719757
+              },
+              "original": {
+                "accept_regret": 0.20340384482877422,
+                "admission_rate": 0.6898263027295285,
+                "churn": 1921.875,
+                "eviction_regret": 0.09040170881278853,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.42885688692896023,
+                "recompute_tokens": 16578,
+                "reject_regret": 0.3814511127954248,
+                "savings": 0.12793266701735928,
+                "score": 38.03206314793065,
+                "worst_quarter": 0.3024921226009739
+              },
+              "original_adaptive": {
+                "accept_regret": 0.8163715289740233,
+                "admission_rate": 0.8992481203007519,
+                "churn": 4421.875,
+                "eviction_regret": 0.19678908564735065,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.011024598635705918,
+                "savings": 0.026933193056286164,
+                "score": 23.77374686174282,
+                "worst_quarter": 0.22916069894013177
+              },
+              "original_consecutive": {
+                "accept_regret": 0.20340384482877422,
+                "admission_rate": 0.6898263027295285,
+                "churn": 1921.875,
+                "eviction_regret": 0.09040170881278853,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.42885688692896023,
+                "recompute_tokens": 16578,
+                "reject_regret": 0.3814511127954248,
+                "savings": 0.12793266701735928,
+                "score": 38.03206314793065,
+                "worst_quarter": 0.3024921226009739
+              },
+              "randomized": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "randomized_adaptive": {
+                "accept_regret": 0.8152690691104527,
+                "admission_rate": 0.9024024024024024,
+                "churn": 4445.3125,
+                "eviction_regret": 0.20726245435127127,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.0,
+                "savings": 0.026933193056286164,
+                "score": 23.76627122274097,
+                "worst_quarter": 0.22916069894013177
+              },
+              "tinylfu_lru": {
+                "accept_regret": 0.5440639426720871,
+                "admission_rate": 0.7974683544303798,
+                "churn": 3687.5,
+                "eviction_regret": 0.2993178529594157,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.3627092951147247,
+                "recompute_tokens": 18498,
+                "reject_regret": 0.34782608695652173,
+                "savings": 0.026933193056286164,
+                "score": 22.14082279028548,
+                "worst_quarter": 0.22457748496132912
+              }
+            },
+            "window": 1
+          },
+          "reasoning_burst": {
+            "capacity_tokens": 512,
+            "identity": {
+              "evaluation_context_sha256": "4f827b1212faec38fa5d744f954c7754886ee11e30455ff03f6d8efcff80151b",
+              "panel_sha256": "f2af54a2dfb0808cfe5275e0875542f1fcf6c7e8668f0b9677c7c00618abab7b",
+              "verifier_version": "1.0.0"
+            },
+            "requests": 128,
+            "scores": {
+              "fixed": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "fixed_adaptive": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "lru": {
+                "accept_regret": 0.04631097024123965,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.05564359922521571,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 127.44629712648566,
+                "worst_quarter": 0.5846802529866479
+              },
+              "original": {
+                "accept_regret": 0.051241415742208134,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.04983271702764571,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.4603816335279,
+                "worst_quarter": 0.5846802529866479
+              },
+              "original_adaptive": {
+                "accept_regret": 0.051241415742208134,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.04983271702764571,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.4603816335279,
+                "worst_quarter": 0.5846802529866479
+              },
+              "original_consecutive": {
+                "accept_regret": 0.051241415742208134,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.04983271702764571,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.4603816335279,
+                "worst_quarter": 0.5846802529866479
+              },
+              "randomized": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "randomized_adaptive": {
+                "accept_regret": 0.051769677760169046,
+                "admission_rate": 0.9537037037037037,
+                "churn": 554.6875,
+                "eviction_regret": 0.049304455009684806,
+                "fairness_gap": 0.07113717124234897,
+                "hit_rate": 0.7582320831132242,
+                "recompute_tokens": 1373,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 128.2913675490209,
+                "worst_quarter": 0.5846802529866479
+              },
+              "tinylfu_lru": {
+                "accept_regret": 0.03151963373833421,
+                "admission_rate": 0.7094017094017094,
+                "churn": 398.4375,
+                "eviction_regret": 0.035217467864060575,
+                "fairness_gap": 0.05156743213995574,
+                "hit_rate": 0.7386863884486705,
+                "recompute_tokens": 1484,
+                "reject_regret": 0.2135939425955274,
+                "savings": -0.0808448652585579,
+                "score": 125.35999040403149,
+                "worst_quarter": 0.5846802529866479
+              }
+            },
+            "window": 1
+          },
+          "rolling_template_versions": {
+            "capacity_tokens": 512,
+            "identity": {
+              "evaluation_context_sha256": "72e552db5544f2ecd0dfcc2ba33bf4915e8571c71fc2d414917f65487829ea94",
+              "panel_sha256": "5edf45126ada3194880f8e1f90af1a7231c589a5b8c7495883eb511fd12020a9",
+              "verifier_version": "1.0.0"
+            },
+            "requests": 128,
+            "scores": {
+              "fixed": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "fixed_adaptive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "lru": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 914.0625,
+                "eviction_regret": 0.05898937323790935,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8154413359358057,
+                "recompute_tokens": 851,
+                "reject_regret": 0.0,
+                "savings": 0.0,
+                "score": 114.33118220782012,
+                "worst_quarter": 0.7902946273830156
+              },
+              "original": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "original_adaptive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "original_consecutive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "randomized": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "randomized_adaptive": {
+                "accept_regret": 0.0,
+                "admission_rate": 1.0,
+                "churn": 859.375,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 126.88907074878236,
+                "worst_quarter": 0.7902946273830156
+              },
+              "tinylfu_lru": {
+                "accept_regret": 0.0,
+                "admission_rate": 0.09859154929577464,
+                "churn": 0.0,
+                "eviction_regret": 0.0,
+                "fairness_gap": 0.0,
+                "hit_rate": 0.8397310778572977,
+                "recompute_tokens": 739,
+                "reject_regret": 0.0,
+                "savings": 0.13160987074030553,
+                "score": 148.2896288611294,
+                "worst_quarter": 0.7902946273830156
+              }
+            },
+            "window": 1
+          }
+        },
+        "seed": 2003
+      }
+    }
+  ],
+  "scope": "Development only. The consecutive-session variant was devised after inspecting the first adaptive results.",
+  "settings": {
+    "active_tokens_per_step": 64,
+    "admission_utility_weight": 1.0,
+    "avoidable_eviction_weight": 8.0,
+    "block_size_tokens": 16,
+    "candidate_policy_surface": "full",
+    "capacity_blocks": 32,
+    "capacity_sweep_blocks": [],
+    "churn_cap": 25.0,
+    "churn_weight": 0.015,
+    "complexity_exponent": 0.75,
+    "eviction_cost_per_block": 0.2,
+    "fairness_cap": 30.0,
+    "fairness_weight": 80.0,
+    "family_request_multipliers": {
+      "tenant_phase_shift_cycles": 3,
+      "tenant_phase_shift_cycles_shifted": 4
+    },
+    "fixed_admission_policy": null,
+    "form_aware_complexity": false,
+    "hidden_families": [],
+    "invalid_surcharge": 1000.0,
+    "k_complex": 0.065,
+    "kv_capacity_mode": "prefix_only",
+    "latency_cap": 40.0,
+    "latency_norm": 0.0,
+    "latency_weight": 35.0,
+    "lookup_cost_per_block": 0.035,
+    "max_candidate_complexity": null,
+    "max_memory_bytes": 67108864,
+    "min_seed_weight": 0.15,
+    "min_workload_weight": 0.5,
+    "policy_seed": 0,
+    "prefill_cost_per_token": 1.0,
+    "priority_hit_weight": 8.0,
+    "probe_families": [],
+    "promotion_max_candidate_complexity": null,
+    "reject_unsupported_source_patterns": false,
+    "request_count": 128,
+    "request_tail_weight": 12.0,
+    "sandbox_image": null,
+    "search_guidance_families": [],
+    "search_score_mode": "combined",
+    "seeds": [
+      1037
+    ],
+    "surrogate_probe_tripwire_thresholds": {
+      "agentic_branching": 0.12,
+      "cyclic_working_set": 0.25
+    },
+    "timeout_s": 30.0,
+    "trace_workloads": [],
+    "train_families": [],
+    "underfill_cap": 15.0,
+    "underfill_weight": 12.0,
+    "v_min": -1000.0,
+    "validation_families": [],
+    "verifier_version": "1.0.0",
+    "w_avg_blk": 60.0,
+    "w_avg_tok": 80.0,
+    "wasted_admission_weight": 6.0,
+    "workload_token_granularity": 8,
+    "worst_window_weight": 12.0
+  },
+  "trace_sha256": "ba7b637d3f3c48305f7a4908dc87ff6008e277ed4f9940e6d03e874f7f10bb6c"
+}

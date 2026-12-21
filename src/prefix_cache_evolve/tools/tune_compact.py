@@ -6,6 +6,7 @@ import json
 import math
 import random
 from dataclasses import asdict, dataclass, replace
+from typing import NamedTuple
 
 import click
 
@@ -54,6 +55,15 @@ DEFAULT_PARAMETERS = Parameters(
 )
 
 
+class EvictionTerms(NamedTuple):
+    """Signed contributions keyed by their compact policy coefficient."""
+
+    eviction_age: float
+    eviction_frequency: float
+    eviction_descendant: float
+    eviction_priority: float
+
+
 class TunableCompactPolicy:
     """Parameter-search equivalent of the deployable compact policy."""
 
@@ -74,13 +84,17 @@ class TunableCompactPolicy:
         """Record a cache-miss observation."""
         self._observe(block, 1.0, now)
 
+    def _admission_depth(self, block) -> int:
+        return block.depth
+
     def score_admission(self, block, now: int) -> float:
         """Score a block for admission."""
         parameters = self.parameters
         frequency, priority = self._values(block.prefix_hash, now)
         structure = parameters.admission_descendant * math.log1p(block.descendant_count)
-        if block.depth >= 5:
-            structure -= parameters.admission_deep_penalty * (block.depth - 4)
+        depth = self._admission_depth(block)
+        if depth >= 5:
+            structure -= parameters.admission_deep_penalty * (depth - 4)
         value = (
             parameters.admission_frequency * math.log1p(frequency)
             + parameters.admission_priority * priority
@@ -91,18 +105,24 @@ class TunableCompactPolicy:
         return (
             value
             - parameters.admission_threshold
-            - parameters.admission_depth_threshold * max(0, block.depth - 2)
+            - parameters.admission_depth_threshold * max(0, depth - 2)
         )
 
     def score_eviction(self, block, now: int) -> float:
         """Score a resident block for eviction."""
+        self._values(block.prefix_hash, now)
+        age, frequency, descendants, priority = self.eviction_terms(block, now)
+        return age + frequency + descendants + priority
+
+    def eviction_terms(self, block, now: int) -> EvictionTerms:
+        """Read signed contributions immediately after scoring, without changing state."""
         parameters = self.parameters
-        frequency, priority = self._values(block.prefix_hash, now)
-        return (
-            parameters.eviction_age * math.log1p(max(0, now - block.last_accessed_at))
-            - parameters.eviction_frequency * math.log1p(frequency + block.hit_count)
-            - parameters.eviction_descendant * math.log1p(block.descendant_count)
-            - parameters.eviction_priority * priority
+        frequency, priority, _ = self._state[block.prefix_hash]
+        return EvictionTerms(
+            parameters.eviction_age * math.log1p(max(0, now - block.last_accessed_at)),
+            -parameters.eviction_frequency * math.log1p(frequency + block.hit_count),
+            -parameters.eviction_descendant * math.log1p(block.descendant_count),
+            -parameters.eviction_priority * priority,
         )
 
     def _observe(self, block, weight: float, now: int) -> None:

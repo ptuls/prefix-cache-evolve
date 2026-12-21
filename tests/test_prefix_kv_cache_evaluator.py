@@ -886,6 +886,7 @@ def test_workload_feedback_reports_measured_regret_side() -> None:
     assert "value_weighted_eviction_regret_token_rate=0.0100" in diagnostic
     assert "admission_regret_token_rate=0.0500" in diagnostic
     assert "dominant_regret=admission" in diagnostic
+    assert "Test stricter admission" in diagnostic
 
 
 def test_evaluate_source_rejects_static_policy_violations(monkeypatch) -> None:

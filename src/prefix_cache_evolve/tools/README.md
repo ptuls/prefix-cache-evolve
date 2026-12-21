@@ -406,6 +406,196 @@ The trajectory script requires the retained Levi snapshots named in its source.
 The geometry sweep spans intentionally different evaluation contexts by block
 size and records one score identity per geometry.
 
+## Workload generalisation
+
+Use only development metadata with the native trace block size. Profile the
+first 128 requests with the following command.
+
+```sh
+uv run prefix-cache-tools experiments generalisation \
+  --trace artifacts/traces/wildchat_2k.jsonl --block-size 16 \
+  --profile-only --draws 6 --output artifacts/generalisation-profile.json
+```
+
+The profiler uses simulator prefix hashes, including tenant identity. Reuse
+means a prefix has appeared before, even if it was evicted or rejected.
+Depth counts blocks, deep reuse starts at block nine, and distance one
+means adjacent requests. The distinct block ratio counts unique prefixes
+over the whole sample divided by cache slots. Mean children includes a
+virtual root. Output length relative to capacity estimates decode demand.
+Second-half novelty measures the fraction of distinct second-half prefixes
+absent from the first half. Undefined statistics appear as null.
+
+Coverage compares each feature separately with its observed minimum and
+maximum across synthetic streams. A value inside the range provides no
+guarantee that the joint distribution matches. The catalog uses one common
+seed and request count across all registered families. Only the three
+transfer families enter the original training set.
+
+### Cross-capacity and temporal replay
+
+```sh
+for seed in 11 23
+do
+  uv run prefix-cache-tools experiments generalisation \
+    --trace artifacts/traces/wildchat_2k.jsonl --block-size 16 \
+    --requests 128 --windows 2 --train-capacity 512 \
+    --capacity 256 --capacity 512 --capacity 1024 \
+    --workload-seed 1037 --draws 6 --budget 8 --seed "$seed" --replay-seed 2003 \
+    --output "artifacts/generalisation-final-$seed.json"
+done
+```
+
+Each run selects coefficients on synthetic data using robust savings against
+LRU. The original search uses three families. Fixed and randomized searches
+add the same number of conversational streams to those families. Each stream
+has equal weight. Fixed draws vary the traffic seed under one parameter set.
+Randomized draws also vary active sessions, tenants, turn limits, initial
+lengths, growth, continuation, branching and arrival gaps. See
+`evaluators/workloads/conversations.py` for the parameters. The extensions
+evaluate more requests per candidate than the original search.
+
+The first trace window is reserved for profiling. Each later window takes
+the next contiguous group of records and drops requests from sessions seen
+in any previous group. Unknown sessions, empty retained windows and incomplete
+input fail the replay. Every policy and capacity starts cold. The optional
+`--replay-seed` also evaluates the frozen policies on new draws of the three
+original families at the training capacity.
+
+For each winner, the adaptive variant waives depth costs within the deepest
+recently repeated prefix or on a returning tenant/session pair. The history
+uses the last 16 requests and observes hits and misses. The additional
+`original_consecutive` variant permits that adjustment only when most adjacent
+requests in the session window share a known tenant/session pair. All other
+coefficients remain frozen. No future reuse information enters these signals.
+
+## Transfer and stress tests
+
+```sh
+uv run prefix-cache-tools experiments transfer \
+  --trace wildchat artifacts/traces/wildchat_2k.jsonl 16 \
+  --requests 128 --output artifacts/transfer-128.json
+```
+
+Omit `--trace` for a synthetic run. Repeat it with a distinct name, metadata
+JSONL path and native block size for each independent development trace.
+The command checks duplicate files and known session overlap in the sampled
+requests. Unknown sessions and shared upstream data still require a provenance
+check. Identical sampled prompt streams are rejected even when the files
+differ. The synthetic panels use agentic tool workflows, rolling template
+versions and reasoning bursts. The stochastic serving mix is excluded
+because it repeats prompts from the agentic generator.
+Every domain participates in training in other folds, so keep sealed
+test data out of this command.
+
+Each fold excludes one domain, fixes the cache budget at 512 tokens and
+averages training scores across the remaining domains. The default search
+evaluates eight coefficient sets per fold for each of seeds 11 and 23.
+The first candidate uses the compact defaults. When the budget allows,
+the second sets both depth penalties to zero. Both count toward the budget.
+Use `--budget` and repeatable `--seed` to change those defaults. Search alternates
+between behavior cells grouped by admission and churn and a Pareto frontier
+for token hit rate, worst-quarter hit rate, churn and tenant fairness. Measured
+regret guides mutations. The highest training score freezes the winner before
+comparison with LRU, TinyLFU-LRU and the production incumbent. These diagnostic
+scores omit source complexity charges.
+
+### Comparing simpler objectives
+
+Run the same leave-one-domain-out search for each objective. Each run uses
+the same starting parameters, workload panels, eight evaluations per fold
+and search seeds 11 and 23. Later candidates can differ as selection changes.
+
+```sh
+for objective in current token-hit savings robust-savings
+do
+  uv run prefix-cache-tools experiments transfer --fitness "$objective" \
+    --trace wildchat artifacts/traces/wildchat_2k.jsonl 16 \
+    --requests 128 --output "artifacts/simple-$objective-128.json"
+done
+```
+
+| Objective | Training fitness |
+| --- | --- |
+| `current` | Mean composite score (default) |
+| `token-hit` | Mean token hit rate |
+| `savings` | Mean reduction in missed prompt tokens relative to LRU |
+| `robust-savings` | Equal blend of mean savings and lower-tail savings |
+
+Each domain gets equal weight. Savings are `(LRU misses - candidate misses) /
+max(1, LRU misses)` using total missed tokens across the domain's trials. The
+one-token floor gives a tie zero credit when LRU has no misses. Negative
+savings indicate extra recomputation. This proxy ignores actual model costs.
+Robust savings uses `--tail-fraction` (default 0.2), with no extra penalty.
+The other tail and regression weights apply only to `cvar`.
+
+Compare held-out `scores.selected` on common metrics across reports. The
+training fitness values use different units. All objectives retain the same
+regret-guided mutation and Pareto criteria.
+
+### Lower-tail fitness and regression penalties
+
+Use `--fitness cvar` to rank candidates by token-hit improvement over the best
+of LRU, TinyLFU-LRU and the production incumbent in each training domain.
+The default `--fitness current` retains mean composite scoring. Both modes
+use the same held-out metrics. In CVaR mode, each domain contributes one
+equally weighted delta (candidate hit rate minus baseline hit rate).
+
+```text
+fitness = (1 - tail_weight) * mean(delta)
+        + tail_weight * lower_cvar(delta, tail_fraction)
+        - regression_weight * mean(max(0, -delta))
+```
+
+Defaults are `--tail-fraction 0.2 --tail-weight 0.4 --regression-weight 1`.
+The lower tail averages the worst 20% of domains, counting fractional mass
+at the boundary. With five or fewer training domains this is the minimum.
+The penalty charges every shortfall below the reference and uses zero for
+domains that match or beat it. It measures cross-domain downside, not a
+peak-to-trough decline over time. Set `--regression-weight 0` to isolate CVaR.
+The report records each candidate's `selection` breakdown separately from
+its composite score. Selection fitness determines behavior-cell elites,
+Pareto tie breaks and the final winner. Pareto objectives stay unchanged.
+
+Each training candidate records eight `eviction_estimates` in its history.
+At each eviction the observer reranks the same legal victims after multiplying
+one weight (age, frequency, descendants or priority) by 0.5 or 1.5. It subtracts
+the alternative victim's future token value from the actual victim's value,
+including losses when a change spoils a good decision. The search normalizes
+the sum by prompt tokens in each domain and averages the resulting rates.
+Only the observer receives future values.
+
+Outside random exploration, a positive estimate can trigger a change to the
+weight with the greatest estimated gain. When eviction regret exceeds combined
+admission and rejection regret, the search takes this change. Otherwise it
+tries the change with probability equal to eviction's share of total regret.
+These estimates hold later cache states fixed. Use the child's fully replayed
+metrics to check whether the change helped across the entire workload.
+
+The report retains parameters, parentage, domain metrics and panel identities.
+For each winner, `--stress-cases` controls how many mixtures of recurring
+branches and scans to try. Inspect `fresh_replay` for the LRU hit-rate advantage
+on a new draw of the worst mixture. Positive values favor LRU.
+
+## Local MLX-LM serving check
+
+On Apple Silicon with Metal, run the optional benchmark in isolation. The
+version pin matters because the adapter uses MLX-LM cache internals.
+
+```sh
+uv run --isolated --frozen --with mlx-lm==0.32.2 python scripts/benchmark_mlx.py \
+  --winner artifacts/transfer-128.json wildchat 11 --output artifacts/mlx-transfer.json
+```
+
+Omit `--winner` to compare only native caching and the incumbent. The default
+fixture uses a seeded, randomly initialized two-layer Llama. Pass `--model`
+with a local MLX model directory for trained weights. The script sends synthetic
+numeric prompts sequentially through the MLX-LM response generator and checks
+exact generated token agreement. Each cache entry represents a whole sequence.
+The measurements cover prompt reuse, time to first token, latency, throughput,
+memory and policy overhead. This smoke test cannot establish performance under
+concurrent load or equivalence to the simulator's block-level decisions.
+
 ## Result Discipline
 
 - Treat future-aware oracle and constrained-next-use policies as reporting-only.

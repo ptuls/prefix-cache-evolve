@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from prefix_cache_evolve.artifacts import write_json
+from prefix_cache_evolve.workflow.progress import SearchProgress
 
 _LEGACY_PARADIGM_MAX_TOKENS = 4_096
 
@@ -32,6 +33,7 @@ class LeviRuntimeSettings:
     api_base: str | None = None
     api_key_env: str | None = None
     paradigm_candidate_output_dir: Path | None = None
+    progress: SearchProgress | None = None
 
 
 @dataclass
@@ -123,6 +125,55 @@ def _install_levi_compatibility() -> None:
     _install_completion_adapter()
     _install_paradigm_candidate_adapter()
     _install_evaluation_drain_adapter()
+    _install_progress_adapter()
+
+
+def _install_progress_adapter() -> None:
+    """Observe completed Levi outcomes and close reservations on early stop."""
+    from levi.pipeline.runner import PipelineRunner
+    from levi.pipeline.state import PipelineState
+
+    score = PipelineState.record_score
+    if getattr(score, "_prefix_cache_progress", False):
+        return
+    error = PipelineState.record_error
+    ingest = PipelineRunner._ingest_pe_stats
+
+    def current() -> SearchProgress | None:
+        runtime = _ACTIVE_RUNTIME.get()
+        return runtime.settings.progress if runtime else None
+
+    def stop_if_needed(state, progress):
+        if progress.reason and not state.budget_tracker.exhausted:
+            # Preserve configured budgets for reporting. The existing drain
+            # adapter finishes reserved trials under the time and cost caps.
+            state.budget_tracker.budget = state.budget.model_copy(
+                update={"evaluations": state.eval_count}
+            )
+
+    def record_score(self, *args, **kwargs):
+        score(self, *args, **kwargs)
+        if (progress := current()) is not None:
+            entry = self.score_history[-1]
+            progress.record(entry.score, entry.accepted)
+            stop_if_needed(self, progress)
+
+    def record_error(self, *args, **kwargs):
+        error(self, *args, **kwargs)
+        if (progress := current()) is not None:
+            progress.record(None)
+            stop_if_needed(self, progress)
+
+    def ingest_stats(self, stats):
+        ingest(self, stats)
+        if (progress := current()) is not None:
+            progress.shift(stats.get("evaluations", []))
+            stop_if_needed(self.state, progress)
+
+    setattr(record_score, "_prefix_cache_progress", True)
+    PipelineState.record_score = record_score
+    PipelineState.record_error = record_error
+    PipelineRunner._ingest_pe_stats = ingest_stats
 
 
 def _install_evaluation_drain_adapter() -> None:
@@ -356,11 +407,18 @@ def _install_paradigm_candidate_adapter() -> None:
         }
         self._prefix_cache_evolve_candidate_capture = capture
         stats = None
+        runtime = _ACTIVE_RUNTIME.get()
+        progress = runtime.settings.progress if runtime else None
+        if progress is not None:
+            # A shift may still win while concurrent ordinary trials plateau.
+            # Defer stagnation until the runner has ingested the full batch.
+            progress.shift_pending = True
         try:
             stats = await original_trigger(self, n_evaluations, budget_progress)
             return stats
         finally:
-            runtime = _ACTIVE_RUNTIME.get()
+            if progress is not None and not isinstance(stats, dict):
+                progress.shift_pending = False
             output_dir = (
                 runtime.settings.paradigm_candidate_output_dir if runtime is not None else None
             )

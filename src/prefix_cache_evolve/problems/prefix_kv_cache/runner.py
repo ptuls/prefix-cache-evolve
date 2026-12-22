@@ -200,7 +200,7 @@ def demo_run_evolution(
     api_base: str | None = None,
     api_key_env: str | None = None,
     baseline_names: tuple[str, ...] = (),
-) -> object:
+) -> LeviRunResult:
     """Run one Levi evolution session and optionally persist its artifacts."""
     evaluator_config = load_evaluator_config(Path(config_file))
     if not evaluator_config.workload_configs(("train", "validation")) and not any(
@@ -837,6 +837,7 @@ def _show_resolved_config(
         },
         "pipeline": workflow.pipeline,
         "search_mode": workflow.raw.get("search", {}).get("mode", "refinement"),
+        "stopping": workflow.raw.get("search", {}).get("stopping"),
         "punctuated_equilibrium": workflow.punctuated_equilibrium,
         "initialization": workflow.init,
         "evaluator": {

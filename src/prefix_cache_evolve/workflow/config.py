@@ -57,12 +57,23 @@ class ProblemConfig(_StrictConfigModel):
     settings: dict[str, Any] = Field(default_factory=dict)
 
 
+class StoppingConfig(_StrictConfigModel):
+    """Optional early stopping criteria measured on completed evaluations."""
+
+    patience: PositiveInt = 100
+    min_gain: NonNegativeFloat = 0.001
+    stale_shifts: NonNegativeInt = 5
+    failure_window: PositiveInt = 20
+    max_failure_rate: float = Field(default=0.3, ge=0, le=1)
+
+
 class SearchConfig(_StrictConfigModel):
     """Search notes accepted by the workflow YAML."""
 
     seed: NonNegativeInt = 0
     seed_program: str | None = None
     mode: Literal["refinement", "discovery"] = "refinement"
+    stopping: StoppingConfig | None = None
     notes: str | None = None
 
 

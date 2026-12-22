@@ -344,6 +344,7 @@ class RunArtifactWriter:
             "seed_program": seed_label,
             "best_score": getattr(result, "best_score", None),
             "total_evaluations": getattr(result, "total_evaluations", None),
+            "search_progress": metadata.get("search_progress"),
             "total_cost": getattr(result, "total_cost", None),
             "archive_size": getattr(result, "archive_size", None),
             "runtime_seconds": getattr(result, "runtime_seconds", None),

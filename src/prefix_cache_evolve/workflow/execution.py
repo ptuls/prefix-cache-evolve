@@ -17,11 +17,12 @@ from prefix_cache_evolve.evaluator_entry import (
     _exec_registered_module,
     load_candidate_factory_from_source,
 )
-from prefix_cache_evolve.workflow.config import LeviRunConfig
+from prefix_cache_evolve.workflow.config import LeviRunConfig, StoppingConfig
 from prefix_cache_evolve.workflow.levi_compat import (
     LeviRuntimeSettings,
     activate_levi_runtime,
 )
+from prefix_cache_evolve.workflow.progress import SearchProgress
 
 _SCORE_IDENTITY_KEYS = (
     "verifier_version",
@@ -175,9 +176,15 @@ class LeviRunner:
         paradigm_max_tokens = _configured_paradigm_max_tokens(config)
         paradigm_model_names = _configured_paradigm_model_names(config)
         search_seed = int(getattr(config, "search_seed", 0))
+        search = getattr(config, "raw", {}).get("search", {})
+        stopping = search.get("stopping")
+        progress = SearchProgress(
+            StoppingConfig.model_validate(stopping) if stopping is not None else None
+        )
         runtime_settings = LeviRuntimeSettings(
             search_seed=search_seed,
-            discovery=getattr(config, "raw", {}).get("search", {}).get("mode") == "discovery",
+            discovery=search.get("mode") == "discovery",
+            progress=progress,
             preserve_initial_centroids=(getattr(config, "cvt", {}) or {}).get(
                 "data_driven_centroids"
             )
@@ -214,6 +221,7 @@ class LeviRunner:
             "levi_snapshot_path": str(snapshot_path),
             "levi_paradigm_candidates_dir": str(Path(output_dir) / "paradigm_candidates"),
             "search_seed": search_seed,
+            "search_progress": progress.summary(),
             "model": getattr(config, "model", None),
             "paradigm_model": getattr(config, "paradigm_model", None),
             "paradigm_max_tokens": paradigm_max_tokens,

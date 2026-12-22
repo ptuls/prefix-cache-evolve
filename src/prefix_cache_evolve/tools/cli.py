@@ -54,6 +54,10 @@ _TUNE_COMMANDS = {
     ),
 }
 _EXPERIMENT_COMMANDS = {
+    "discovery-campaign": LazyCommand(
+        "prefix_cache_evolve.tools.discovery_campaign:main",
+        "Prepare or launch independent long-running paradigm searches.",
+    ),
     "refine": LazyCommand(
         "prefix_cache_evolve.tools.refine_policy:main",
         "Refine a discovered policy's numeric parameter on matched panels.",

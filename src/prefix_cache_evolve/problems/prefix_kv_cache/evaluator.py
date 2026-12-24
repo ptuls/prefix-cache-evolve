@@ -25,6 +25,7 @@ from prefix_cache_evolve.problems.prefix_kv_cache.candidate_contracts import (
 from prefix_cache_evolve.problems.prefix_kv_cache.configuration import (
     active_evaluator_config,
 )
+from prefix_cache_evolve.problems.prefix_kv_cache.discovery import discovery_metrics
 from prefix_cache_evolve.problems.prefix_kv_cache.reproducibility import (
     build_workload_manifest,
 )
@@ -163,6 +164,8 @@ def _evaluate_isolated(
     include_hidden: bool = False,
 ) -> EvaluatorResult:
     config = active_evaluator_config(DEFAULT_CONFIG)
+    if config.search_score_mode == "robust_savings" and not include_hidden:
+        splits = ("train", "validation")
     try:
         if config.sandbox_image:
             if worker is _evaluate_factory:
@@ -305,7 +308,7 @@ def _success_result(
     complexity_cost = float(prefix_result.score_breakdown.get("complexity_cost", 0.0))
     raw_score = float(prefix_result.combined_score) + complexity_cost
     guidance_score = _search_guidance_score(prefix_result, config)
-    if config.search_score_mode == "combined":
+    if config.search_score_mode in ("combined", "robust_savings"):
         search_score = float(prefix_result.combined_score)
     elif config.search_score_mode == "raw_before_complexity":
         search_score = raw_score
@@ -353,13 +356,20 @@ def _success_result(
             if isinstance(value, (int, float, bool)):
                 metrics[f"{split}_{key}"] = value
     metrics.update(_selection_feedback_metrics(prefix_result))
-    per_example_scores, feedback_per_example = _workload_failure_feedback(prefix_result)
-    promotion_feedback = _promotion_complexity_feedback(prefix_result)
-    if promotion_feedback is not None:
-        per_example_scores.append(0.0)
-        feedback_per_example.append(promotion_feedback)
-    metrics["per_example_scores"] = per_example_scores
-    metrics["feedback_per_example"] = feedback_per_example
+    if config.search_score_mode == "robust_savings":
+        if prefix_result.success and not include_hidden:
+            try:
+                metrics.update(discovery_metrics(prefix_result, config))
+            except ValueError as exc:
+                return _error_result("discovery scoring failed", {"error_message": str(exc)})
+    else:
+        per_example_scores, feedback_per_example = _workload_failure_feedback(prefix_result)
+        promotion_feedback = _promotion_complexity_feedback(prefix_result)
+        if promotion_feedback is not None:
+            per_example_scores.append(0.0)
+            feedback_per_example.append(promotion_feedback)
+        metrics["per_example_scores"] = per_example_scores
+        metrics["feedback_per_example"] = feedback_per_example
     metrics.update(_promotion_eligibility_metrics(prefix_result))
 
     artifacts = {
@@ -567,6 +577,16 @@ def _workload_failure_feedback(
             admission_regret,
             value_weighted_eviction_regret,
         )
+        if regret_signal == "admission":
+            action = (
+                "Test stricter admission for low-reuse blocks."
+                if avoidable_admission_regret > avoidable_rejection_regret
+                else "Test a lower threshold for previously rejected recurrent blocks."
+            )
+        elif regret_signal == "eviction":
+            action = "Test protecting recently reused leaves during eviction."
+        else:
+            action = "Test a single simplification and compare tail hit rates."
         churn = _metric(values, "cache_churn_per_1k")
         quality = max(
             0.0,
@@ -609,7 +629,7 @@ def _workload_failure_feedback(
                 f"underfill={_metric(values, 'policy_underfill_rate'):.3f}, "
                 f"admission_regret_token_rate={admission_regret:.4f}, "
                 f"eviction_regret_token_rate={value_weighted_eviction_regret:.4f}, "
-                f"dominant_regret={regret_signal}. "
+                f"dominant_regret={regret_signal}. {action} "
                 "Make one focused change that improves this workload without "
                 "worsening cache economics or complexity."
             ),
@@ -658,6 +678,8 @@ def _error_result(
     splits: tuple[str, ...] = ("train", "validation", "probe"),
 ) -> EvaluatorResult:
     config = active_evaluator_config(DEFAULT_CONFIG)
+    if config.search_score_mode == "robust_savings" and "hidden" not in splits:
+        splits = ("train", "validation")
     context_sha, panel_sha = _error_score_identity(
         config.model_dump_json(),
         splits,

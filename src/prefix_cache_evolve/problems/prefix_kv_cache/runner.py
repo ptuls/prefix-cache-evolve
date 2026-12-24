@@ -26,6 +26,7 @@ from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
 from prefix_cache_evolve.workflow.config import (
     ConfigLoader,
     ConfigProvider,
+    LeviRunConfig,
     MinimalConfigProvider,
     YamlConfigProvider,
 )
@@ -165,6 +166,8 @@ def _resolve_search_seed(config_file: str, override: Path | None = None) -> Path
         return override
     workflow = _CONFIG_LOADER.load(Path(config_file))
     configured = workflow.raw.get("search", {}).get("seed_program")
+    if configured == "builtin:minimal_lru":
+        return Path(__file__).parent / "seeds" / "minimal_lru.py"
     if configured:
         return (Path(config_file).parent / configured).resolve()
     evaluator = load_evaluator_config(Path(config_file))
@@ -175,9 +178,16 @@ def _resolve_search_seed(config_file: str, override: Path | None = None) -> Path
     )
 
 
+def _resolve_iterations(config: LeviRunConfig, override: int | None) -> int:
+    """Keep the runner's historical default for presets without an evaluation budget."""
+    if override is not None:
+        return override
+    return config.max_iterations if "max_iterations" in config.raw else 25
+
+
 @prevent_idle_sleep()
 def demo_run_evolution(
-    iterations: int = 25,
+    iterations: int | None = None,
     config_file: str = _DEFAULT_CONFIG_FILE,
     *,
     quick: bool = False,
@@ -190,7 +200,7 @@ def demo_run_evolution(
     api_base: str | None = None,
     api_key_env: str | None = None,
     baseline_names: tuple[str, ...] = (),
-) -> object:
+) -> LeviRunResult:
     """Run one Levi evolution session and optionally persist its artifacts."""
     evaluator_config = load_evaluator_config(Path(config_file))
     if not evaluator_config.workload_configs(("train", "validation")) and not any(
@@ -200,16 +210,23 @@ def demo_run_evolution(
             "evolution requires a nonempty train or validation panel; prepare traces first"
         )
     _selected_baselines(REPORTING_BASELINES, baseline_names)
+    if quick:
+        evaluator_config = evaluator_config.with_updates(
+            request_count=36, seeds=(3,), family_request_multipliers={}
+        )
     if evaluator_config.trace_workloads:
-        if quick:
-            evaluator_config = evaluator_config.with_updates(
-                request_count=36, seeds=(3,), family_request_multipliers={}
-            )
         # Reject missing or changed search inputs before contacting a model.
-        build_workload_manifest(evaluator_config, splits=("train", "validation", "probe"))
+        build_workload_manifest(
+            evaluator_config, splits=_artifact_manifest_splits(evaluator_config)
+        )
     base_workflow_config = _CONFIG_LOADER.load(Path(config_file))
+    iterations = _resolve_iterations(base_workflow_config, iterations)
     effective_seed_program = _resolve_search_seed(config_file, seed_program)
-    if quick and not evaluator_config.sandbox_image:
+    if (
+        quick
+        and not evaluator_config.sandbox_image
+        and base_workflow_config.raw.get("search", {}).get("mode") != "discovery"
+    ):
         quick_model = (
             model
             or primary_model
@@ -257,7 +274,14 @@ def demo_run_evolution(
             baseline_names=baseline_names,
         )
         print(f"saved_run_artifacts={artifact_dir}")
-        print(f"baseline_comparison={artifact_dir / 'baseline_comparison.md'}")
+        for name in (
+            "baseline_comparison.md",
+            "winner_verification_error.json",
+            "baseline_comparison_error.json",
+        ):
+            report = artifact_dir / name
+            if report.is_file():
+                print(f"{report.stem}={report}")
     return result
 
 
@@ -526,7 +550,11 @@ def write_block_size_robustness_report(
 
 
 @click.command()
-@click.option("--iterations", type=click.IntRange(min=1), default=25, show_default=True)
+@click.option(
+    "--iterations",
+    type=click.IntRange(min=1),
+    help="Override the preset's max_iterations. Defaults to 25 when the preset omits it.",
+)
 @click.option(
     "--quick",
     is_flag=True,
@@ -741,7 +769,7 @@ def main(**kwargs: Any) -> None:
 
 def _show_resolved_config(
     *,
-    iterations: int,
+    iterations: int | None,
     config_file: str,
     quick: bool,
     model: str | None,
@@ -759,7 +787,12 @@ def _show_resolved_config(
             request_count=36, seeds=(3,), family_request_multipliers={}
         )
     base_workflow = _CONFIG_LOADER.load(Path(config_file))
-    if quick and not evaluator.sandbox_image:
+    iterations = _resolve_iterations(base_workflow, iterations)
+    if (
+        quick
+        and not evaluator.sandbox_image
+        and base_workflow.raw.get("search", {}).get("mode") != "discovery"
+    ):
         provider: ConfigProvider = MinimalConfigProvider(
             model=(
                 model
@@ -810,6 +843,10 @@ def _show_resolved_config(
             "bit_exact_remote_search_guaranteed": False,
         },
         "pipeline": workflow.pipeline,
+        "search_mode": workflow.raw.get("search", {}).get("mode", "refinement"),
+        "stopping": workflow.raw.get("search", {}).get("stopping"),
+        "punctuated_equilibrium": workflow.punctuated_equilibrium,
+        "initialization": workflow.init,
         "evaluator": {
             "search_score_mode": evaluator.search_score_mode,
             "max_candidate_complexity": evaluator.max_candidate_complexity,

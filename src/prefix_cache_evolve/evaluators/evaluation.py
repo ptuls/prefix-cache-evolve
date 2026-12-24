@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tracemalloc
+from functools import partial
 from statistics import mean
 from typing import Callable, Iterable, Protocol
 
@@ -19,6 +20,7 @@ from prefix_cache_evolve.evaluators.results import EvaluationResult, TrialMetric
 from prefix_cache_evolve.evaluators.scoring import aggregate_by as _aggregate_by
 from prefix_cache_evolve.evaluators.scoring import workload_base_score as _workload_base_score
 from prefix_cache_evolve.evaluators.simulator import PrefixKVCacheSimulator
+from prefix_cache_evolve.evaluators.telemetry import EvictionDecisionObserver
 from prefix_cache_evolve.evaluators.trace_replay import TRACE_REPLAY_CONTRACT
 from prefix_cache_evolve.evaluators.workloads import WorkloadRequest, build_workload
 
@@ -37,6 +39,19 @@ class Simulation(Protocol):
         scoring_fn_complexity: int = 0,
     ) -> TrialMetrics:
         """Run one policy on a fixed request stream."""
+        ...
+
+
+class PreparedPanel(Protocol):
+    """Replay a prepared workload with optional diagnostic observation."""
+
+    def __call__(
+        self,
+        factory: Callable[..., PrefixKVPolicy] | None,
+        *,
+        eviction_observer: EvictionDecisionObserver | None = None,
+    ) -> EvaluationResult:
+        """Run the policy with fresh trial state."""
         ...
 
 
@@ -73,8 +88,10 @@ class PrefixKVCacheEvaluator:
         scoring_fn_complexity: int = 0,
     ) -> EvaluationResult:
         """Evaluate a policy factory across configured workloads."""
-        factory = factory or baseline_lru_blocks
-        trials: list[TrialMetrics] = []
+        return self.prepare(scoring_fn_complexity=scoring_fn_complexity)(factory)
+
+    def prepare(self, *, scoring_fn_complexity: int = 0) -> PreparedPanel:
+        """Freeze one verified panel for repeated trials with fresh policy state."""
         prepared = prepare_workloads(
             self.config,
             splits=self.splits,
@@ -84,26 +101,40 @@ class PrefixKVCacheEvaluator:
         for stream in prepared:
             workload_streams.setdefault((stream.split, stream.family), []).append(stream)
         panel_sha = workload_panel(self.config, self.splits, prepared).panel_sha256
+        schedule: list[tuple[PreparedWorkload, int]] = []
         for streams in workload_streams.values():
             geometries = {(stream.block_size_tokens, stream.capacity_blocks) for stream in streams}
             if len(geometries) != 1:
                 raise ValueError("one workload family must use one evaluation geometry")
-            block_size_tokens, capacity_blocks_values = next(iter(geometries))
+            _, capacity_blocks_values = next(iter(geometries))
             for capacity_blocks in capacity_blocks_values:
                 for stream in streams:
-                    trials.append(
-                        self._run_trial(
-                            factory,
-                            stream.requests,
-                            split=stream.split,
-                            workload=stream.family,
-                            seed=stream.actual_seed,
-                            capacity_blocks=capacity_blocks,
-                            block_size_tokens=block_size_tokens,
-                            scoring_fn_complexity=scoring_fn_complexity,
-                        )
-                    )
+                    schedule.append((stream, capacity_blocks))
+        return partial(self._evaluate_panel, tuple(schedule), panel_sha, scoring_fn_complexity)
 
+    def _evaluate_panel(
+        self,
+        schedule: tuple[tuple[PreparedWorkload, int], ...],
+        panel_sha: str,
+        scoring_fn_complexity: int,
+        factory: Callable[..., PrefixKVPolicy] | None,
+        *,
+        eviction_observer: EvictionDecisionObserver | None = None,
+    ) -> EvaluationResult:
+        trials = [
+            self._run_trial(
+                factory or baseline_lru_blocks,
+                stream.requests,
+                eviction_observer=eviction_observer,
+                split=stream.split,
+                workload=stream.family,
+                seed=stream.actual_seed,
+                capacity_blocks=capacity_blocks,
+                block_size_tokens=stream.block_size_tokens,
+                scoring_fn_complexity=scoring_fn_complexity,
+            )
+            for stream, capacity_blocks in schedule
+        ]
         return self._result_from_trials(
             trials,
             scoring_fn_complexity,
@@ -121,29 +152,39 @@ class PrefixKVCacheEvaluator:
         scoring_fn_complexity: int = 0,
     ) -> EvaluationResult:
         """Evaluate a fixed metadata-derived request sequence."""
-        factory = factory or baseline_lru_blocks
+        return self.prepare_requests(
+            requests,
+            workload=workload,
+            split=split,
+            seed=seed,
+            scoring_fn_complexity=scoring_fn_complexity,
+        )(factory)
+
+    def prepare_requests(
+        self,
+        requests: Iterable[WorkloadRequest],
+        *,
+        workload: str = "trace_replay",
+        split: str = "validation",
+        seed: int = 0,
+        scoring_fn_complexity: int = 0,
+    ) -> PreparedPanel:
+        """Prepare a fixed request stream once across repeated policy evaluations."""
         request_tuple = tuple(requests)
         panel_sha = request_panel_sha(
             self.config, request_tuple, split=split, workload=workload, seed=seed
         )
-        trials = [
-            self._run_trial(
-                factory,
-                request_tuple,
-                split=split,
-                workload=workload,
-                seed=seed,
-                capacity_blocks=capacity_blocks,
-                block_size_tokens=self.config.block_size_tokens,
-                scoring_fn_complexity=scoring_fn_complexity,
-            )
-            for capacity_blocks in self.config.effective_capacity_blocks()
-        ]
-        return self._result_from_trials(
-            trials,
-            scoring_fn_complexity,
-            panel_sha=panel_sha,
+        stream = PreparedWorkload(
+            split=split,
+            family=workload,
+            base_seed=seed,
+            seed_offset=0,
+            requests=request_tuple,
+            block_size_tokens=self.config.block_size_tokens,
+            capacity_blocks=self.config.effective_capacity_blocks(),
         )
+        schedule = tuple((stream, capacity) for capacity in stream.capacity_blocks)
+        return partial(self._evaluate_panel, schedule, panel_sha, scoring_fn_complexity)
 
     def rescore_trials(
         self,
@@ -173,6 +214,7 @@ class PrefixKVCacheEvaluator:
         capacity_blocks: int,
         block_size_tokens: int,
         scoring_fn_complexity: int,
+        eviction_observer: EvictionDecisionObserver | None = None,
     ) -> TrialMetrics:
         simulator = self._simulator_factory(
             capacity_blocks=capacity_blocks,
@@ -187,6 +229,11 @@ class PrefixKVCacheEvaluator:
             record_admission_diagnostics=self._record_admission_diagnostics,
             oracle_admission=self._oracle_admission,
             oracle_eviction=self._oracle_eviction,
+            **(
+                {"eviction_decision_observer": eviction_observer}
+                if eviction_observer is not None
+                else {}
+            ),
         )
         tracing_already_started = tracemalloc.is_tracing()
         if tracing_already_started:

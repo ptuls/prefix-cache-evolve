@@ -9,6 +9,10 @@ from prefix_cache_evolve.evaluators.workloads.agentic import (
     _agent_trace_branching,
     _agentic_tool_workflows,
 )
+from prefix_cache_evolve.evaluators.workloads.conversations import (
+    conversations,
+    sample_conversation,
+)
 from prefix_cache_evolve.evaluators.workloads.pressure import (
     _adversarial_unique_prompts,
     _cyclic_working_set_pressure,
@@ -91,7 +95,16 @@ def _cross_family_mixture(count: int, block_size: int, rng: random.Random) -> li
     return requests
 
 
+def _randomized_conversations(
+    count: int, block_size: int, rng: random.Random
+) -> list[WorkloadRequest]:
+    """Sample parameters and traffic from independent deterministic draws."""
+    params = sample_conversation(rng.getrandbits(64))
+    return list(conversations(count, block_size, rng.getrandbits(64), params))
+
+
 _BUILDERS = {
+    "randomized_conversations": _randomized_conversations,
     "shared_system_prompt": _shared_system_prompt,
     "rag_template_reuse": _rag_template_reuse,
     "agentic_tool_workflows": _agentic_tool_workflows,
@@ -122,3 +135,8 @@ _BUILDERS = {
     "cross_family_mixture": _cross_family_mixture,
     "tenant_session_reentry": _tenant_session_reentry,
 }
+
+
+def workload_families() -> tuple[str, ...]:
+    """Return the available synthetic family names in stable order."""
+    return tuple(sorted(_BUILDERS))

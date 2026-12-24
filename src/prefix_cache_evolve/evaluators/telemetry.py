@@ -59,6 +59,7 @@ class EvictionCandidateSnapshot:
     block: PrefixBlockInfo
     score: float
     next_reuse_distance: float | None
+    future_value_tokens: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)

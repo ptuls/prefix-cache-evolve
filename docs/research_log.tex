@@ -1920,4 +1920,221 @@ seed, but the hidden loss and flagged gate reject promotion.  Exact results and
 data limitations are recorded in
 \filepath{docs/results/mooncake\_synthetic\_wildchat\_lmcache\_evolution\_20260907.json}.
 
+\section{Compact Policy Transfer and Local Serving: December 20, 2026}
+
+The development pilot used 128 requests per domain, a 512-token budget,
+16-token blocks, search seeds 11 and 23, and eight coefficient sets per
+search. Each search excluded one of three synthetic families or the WildChat
+sample. The frozen winners exceeded LRU's uncharged composite score in all
+six synthetic folds. Both WildChat folds lost to LRU, with $10.9\%$ token
+hit versus $29.7\%$ and scores of $-25.28$ versus $18.00$. Both seeds used
+the same evaluation sample. Only one domain came from a real trace.
+This result does not support promotion.
+
+An independent serving check used the seed-11 WildChat fold winner on 30
+synthetic prompts with MLX-LM 0.32.2, four whole-sequence cache slots and
+a randomly initialized two-layer Llama. Native caching, the incumbent and
+the winner produced identical token sequences. Native caching reused
+$42.7\%$ of prompt tokens and both adapters reused $49.2\%$. Latency rankings
+varied between runs. This sequential check establishes integration on the
+fixture only. The tools README records both commands.
+
+\section{Directional Eviction Mutations: December 21, 2026}
+
+The synthetic transfer pilot used 64 requests per family, search seeds 11
+and 23, and eight candidates per search. Each training decision tested
+halving and increasing by half each of four eviction weights while holding
+the legal victims fixed. The five directed eviction mutations all halved
+the age weight. Full training replay reduced eviction regret by 0.075 to
+0.264 percentage points, below the local estimates of 0.377 to 0.509
+percentage points. Several comparisons repeated across seeds.
+
+A subsequent paired replay of those five children and their parents on
+the excluded families found unchanged token hit rates in all five cases.
+Four scores were unchanged. The agentic workflow score fell by 0.403
+despite lower eviction regret. The evidence supports keeping full replay
+as the selection criterion. This pilot did not test real trace transfer.
+
+\subsection{Matched transfer check at 128 requests}
+
+The directional search repeated the earlier 128-request transfer pilot
+using the same four domains, two search seeds and eight candidates per
+search. The trace digest, panel and context identifiers, baseline metrics
+and starting candidate metrics matched in all eight pairs. Held-out scores
+rose in six pairs and fell in two. The mean score rose from 54.98 to 56.39
+and mean token hit rose from $44.55\%$ to $44.74\%$. Agentic workflow
+score changes ranged from $-11.09$ to $+16.54$. WildChat hit rose from
+$10.92\%$ to $11.01\%$, far below LRU at $29.68\%$. The seeds share
+evaluation samples. Changes in random draws and mutation frequency also
+affect the search paths, so this comparison measures the whole search rule.
+
+A separate check replayed all eight one-weight changes from the default
+compact policy on the three synthetic families with workload seeds 37,
+41, 43, 47 and 53. The observer recommended a move on nine of fifteen
+panels. On those nine panels the recommended move raised four scores,
+left three unchanged and lowered two. Mean score change was $+0.23$,
+compared with $-0.18$ for a uniform choice among the eight moves.
+Estimated eviction regret reduction averaged 5.26 percentage points,
+compared with 0.41 points realized. This diagnostic used the same panel
+for estimation and replay. The estimates overstated the benefit.
+
+\section{Lower-tail fitness with a regression penalty: December 21, 2026}
+
+The matched 128-request transfer experiment repeated the eight directional
+searches with a new selection objective. Each training domain supplied the
+candidate token hit rate minus the best hit rate among LRU, TinyLFU-LRU and
+the incumbent. Fitness combined $60\%$ mean improvement and $40\%$ lower
+CVaR at $20\%$, then subtracted the mean shortfall below zero, counting zero
+for nonnegative improvements. With three training domains the lower tail
+equals the worst domain. The mean training tail improved from $-14.83$ to
+$-13.73$ percentage points. Removing the penalty when reranking the same
+CVaR candidate pools changed three of eight winners.
+
+On the excluded domains mean hit fell from $44.74\%$ to $44.61\%$, mean
+shortfall grew from 5.15 to 5.32 percentage points, and worst shortfall
+stayed at 18.68 points. Mean composite score fell from 56.39 to 54.76.
+Both WildChat winners were unchanged. The two search seeds share evaluation
+samples. Keep this strategy optional pending broader validation.
+
+\section{Simple fitness comparison: December 21, 2026}
+
+Four objectives used the same three synthetic domains and WildChat sample,
+128 requests per domain, 512 tokens of capacity and 16-token blocks. Each
+leave-one-domain-out fold used search seeds 11 and 23 and eight candidates.
+The 32 searches shared the same initial compact policy and mutation rules.
+The two search seeds reuse each evaluation sample. Savings measure the
+fraction of LRU missed prompt tokens avoided, averaged equally across folds.
+They approximate recomputation without measuring model execution time.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+Objective & Token hit & Savings & Composite score \\
+\hline
+Current composite & 44.74\% & $-2.24\%$ & 56.39 \\
+Token hit & 44.57\% & $-2.50\%$ & 54.82 \\
+Mean savings & 44.57\% & $-2.50\%$ & 54.82 \\
+Robust savings & 44.65\% & $-2.34\%$ & 54.58 \\
+\hline
+\end{tabular}
+\end{center}
+
+Robust savings gives equal weight to the mean and lower 20\% tail.
+The tail reduces to the minimum across three training domains.
+All four strategies achieved $11.01\%$ mean WildChat token hit against
+$29.68\%$ for LRU. After freezing all selections, a diagnostic replay
+of all 14 distinct candidates from the WildChat-excluded searches reached
+at most $14.44\%$. Selection alone could not close the gap in this pool.
+Keep the composite control as the default. Fold measurements are in
+\filepath{docs/results/simple\_fitness\_20261221.json}.
+
+\section{Transfer audit and corrected development comparison}
+
+The earlier transfer pilots used a serving mix containing agentic requests.
+At the 128-request setting, 17 complete prompt sequences also appeared in
+the agentic panel. Treat the affected folds as overlapping workloads.
+The corrected comparison uses rolling template versions in place of the mix.
+The three synthetic panels share no complete prompts at base seed 37
+(generator seed 1037 after the training offset).
+
+Removing both depth costs from the two previous composite winners on
+WildChat raised their mean hit rate from $11.01\%$ to $29.68\%$, matching
+LRU. The search could not previously generate this combination. It now
+spends the second evaluation of each budget on a depth-neutral variant
+of the default policy. WildChat informed this design, so these results
+are development diagnostics. The change in workloads and starting candidates
+precludes a direct comparison of aggregate scores with earlier pilots.
+
+The corrected run used 128 requests per domain, four domains, search seeds
+11 and 23 and eight candidates per search. All 320 recorded fitness values
+and 40 winner selections were checked against the domain measurements.
+Mean token hit was $51.36\%$ for each of the five objectives at two-decimal
+precision, versus $55.33\%$ for LRU. Mean savings relative to LRU were
+$-3.21\%$ for composite scoring and $-3.22\%$ for the other four objectives.
+Every objective reached $10.96\%$ on WildChat. For search seed 23, the
+depth-neutral candidate tied the winner on reasoning and rolling templates
+but lost on agentic hit ($34.67\%$ versus $42.72\%$). The training domains
+did not reward the change that helped on WildChat. Fold results and the
+depth ablation are in \filepath{docs/results/fitness\_audit\_20261221.json}.
+
+\section{Conversation coverage and temporal replay: December 21, 2026}
+
+The first 128 WildChat development requests had a 95th percentile prompt
+length of 2,019 tokens. The largest corresponding value among 29 synthetic
+families was 663. For reused prefix depth the corresponding values were
+103 and 33 blocks of 16 tokens. Reuse here means a previous observation,
+independent of residency. The three original training families spanned
+the development value for three of 15 features. Adding six fixed-parameter
+conversation draws raised this to 13. Six randomized draws covered 12.
+The randomized extension reached 1,996 tokens and 99 blocks for the two
+tail metrics. These ranges describe marginal coverage on one sample.
+
+The original, fixed and randomized searches each used eight candidates,
+robust savings, a 512-token training capacity and search seeds 11 and 23.
+Each extension used nine equally weighted training streams versus three
+in the original. Both extensions selected zero depth costs. The next two
+128-request WildChat windows retained 126 and 127 requests after removing
+sessions seen in earlier windows. Each policy began cold at each of 256,
+512 and 1,024 tokens. The synthetic replay used seed 2003 at 512 tokens.
+
+The broad adaptive rule waived depth costs for continuing sessions or
+blocks within recent reuse depth. It recovered conversational hit rate
+but reduced hit rate on the fresh agentic workload. This motivated gating
+the adjustment on a majority of adjacent requests sharing the same known
+session over the most recent 16 requests. The gate was tested on the same
+samples, so its results are exploratory. Both search seeds share the same
+workload data. The trace is conversation-derived and intra-session timing
+is synthetic. No incumbent was promoted.
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Policy & Mean later WildChat hit & Fresh agentic hit \\
+\hline
+LRU & 27.12\% & 34.51\% \\
+Original & 8.56\% & 42.86\% \\
+Fixed conversation training & 27.12\% & 36.27\% \\
+Randomized conversation training & 27.12\% & 36.27\% \\
+Original with broad adaptation & 27.12\% & 36.27\% \\
+Original with consecutive-session gate & 27.12\% & 42.86\% \\
+\hline
+\end{tabular}
+\end{center}
+WildChat means weight windows, capacities and search seeds equally.
+See \filepath{docs/results/generalisation\_20261221.json} for the profiles,
+selected parameters and replay measurements.
+
+\section{Independent algorithm discovery, 21 December 2026}
+
+An offline Levi run with fixed responses exercised the shift at evaluation
+12 and saved its candidate. This checks the search machinery. Model creativity
+and the cost of a live search remain unmeasured.
+
+The handwritten ShadowExperts policy tracks two capacity-bounded histories.
+One records recent prefixes and the other records prefixes with prior reuse.
+At each request boundary, the token-weighted difference in their predictions
+updates the evidence for selective admission and eviction. The search objective
+weights mean savings versus LRU and lower-tail CVaR at 20\% equally.
+
+Seven retention values were evaluated on 54 visible scenarios. A retention
+of 1.0 won. We then changed only the workload seeds for 90 further scenarios.
+The following values are percentages relative to LRU.
+\begin{center}
+\begin{tabular}{lrrr}
+Panel and retention & Mean & Worst fifth & Objective \\
+\hline
+Visible, 0.9 & 1.107 & $-2.626$ & $-0.760$ \\
+Visible, 1.0 & 0.640 & $-0.119$ & 0.261 \\
+Fresh seeds, 0.9 & 1.421 & $-1.783$ & $-0.181$ \\
+Fresh seeds, 1.0 & 0.850 & $-0.100$ & 0.375 \\
+\end{tabular}
+\end{center}
+
+The fresh seeds exercise the same workload families. On the separate
+agentic branching probe, the missed-token rate for short reuse after
+eviction reached 43.69\% versus 31.39\% on the surrogate. The 12.30
+percentage point gap exceeded the 10 point threshold. The cyclic working
+set check passed. No candidate was promoted. Measurements and source hashes
+are in \filepath{docs/results/paradigm\_20261221.json}.
+
 \end{document}

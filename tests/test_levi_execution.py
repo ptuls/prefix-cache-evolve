@@ -254,6 +254,36 @@ def test_levi_score_function_forwards_structured_repair_feedback() -> None:
 
 
 @requires_levi
+def test_discovery_prompts_allow_independent_architectures() -> None:
+    from levi.artifacts.code import CodeAdapter
+    from levi.core import Program
+    from levi.prompts import ProgramWithScore
+
+    workflow = ConfigLoader().load(Path("configs/prefix_kv_cache_paradigm.yaml"))
+    adapter = CodeAdapter(
+        SimpleNamespace(
+            function_signature=workflow.function_signature,
+            problem_description=workflow.problem_description,
+            init=SimpleNamespace(**workflow.init),
+            prompt_overrides=workflow.prompt_overrides,
+        )
+    )
+    diversity = adapter.build_diversity_prompt([("SENTINEL", 0.0)])
+    assert "SENTINEL" not in diversity
+    assert "build_candidate" in diversity
+    shift = adapter.build_paradigm_shift_prompt([], n_evaluations=12)
+    assert "Replace the state representation" in shift
+    with activate_levi_runtime(LeviRuntimeSettings(search_seed=0, discovery=True)):
+        prompt = adapter.build_mutation_prompt(
+            [ProgramWithScore(Program(content="def build_candidate(): pass"))],
+            feedback=["savings vs LRU=-0.03"],
+        )
+    assert "savings vs LRU=-0.03" in prompt
+    assert "Preflight Repair Checks" not in prompt
+    assert "replace the entire design" in prompt
+
+
+@requires_levi
 def test_levi_code_adapter_accepts_failure_feedback() -> None:
     from levi.artifacts.code import CodeAdapter
     from levi.core import Program

@@ -17,11 +17,12 @@ from prefix_cache_evolve.evaluator_entry import (
     _exec_registered_module,
     load_candidate_factory_from_source,
 )
-from prefix_cache_evolve.workflow.config import LeviRunConfig
+from prefix_cache_evolve.workflow.config import LeviRunConfig, StoppingConfig
 from prefix_cache_evolve.workflow.levi_compat import (
     LeviRuntimeSettings,
     activate_levi_runtime,
 )
+from prefix_cache_evolve.workflow.progress import SearchProgress
 
 _SCORE_IDENTITY_KEYS = (
     "verifier_version",
@@ -175,8 +176,15 @@ class LeviRunner:
         paradigm_max_tokens = _configured_paradigm_max_tokens(config)
         paradigm_model_names = _configured_paradigm_model_names(config)
         search_seed = int(getattr(config, "search_seed", 0))
+        search = getattr(config, "raw", {}).get("search", {})
+        stopping = search.get("stopping")
+        progress = SearchProgress(
+            StoppingConfig.model_validate(stopping) if stopping is not None else None
+        )
         runtime_settings = LeviRuntimeSettings(
             search_seed=search_seed,
+            discovery=search.get("mode") == "discovery",
+            progress=progress,
             preserve_initial_centroids=(getattr(config, "cvt", {}) or {}).get(
                 "data_driven_centroids"
             )
@@ -213,6 +221,7 @@ class LeviRunner:
             "levi_snapshot_path": str(snapshot_path),
             "levi_paradigm_candidates_dir": str(Path(output_dir) / "paradigm_candidates"),
             "search_seed": search_seed,
+            "search_progress": progress.summary(),
             "model": getattr(config, "model", None),
             "paradigm_model": getattr(config, "paradigm_model", None),
             "paradigm_max_tokens": paradigm_max_tokens,
@@ -353,11 +362,39 @@ def _evaluate_levi_code(
     return evaluate_code(source, score_fn, inputs, fn_name)
 
 
+class _EvaluationContext:
+    """Let Levi supervise a worker that can launch the isolated evaluator."""
+
+    def __init__(self, context: Any) -> None:
+        self._context = context
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._context, name)
+
+    def Process(self, **kwargs: Any) -> Any:  # noqa: N802
+        """Preserve spawn and supervision, changing only our score worker."""
+        args = kwargs.get("args", ())
+        if args and args[0] is _evaluate_levi_code:
+            kwargs["daemon"] = False
+        return self._context.Process(**kwargs)
+
+
 def _enable_levi_source_evaluation() -> None:
     """Route every CodeAdapter evaluation through the source-aware dispatcher."""
     from levi.artifacts import code
+    from levi.utils.resilient_pool import ResilientProcessPool
 
     code.evaluate_code = _evaluate_levi_code
+    original = ResilientProcessPool.__init__
+    if getattr(original, "_prefix_cache_supervised", False):
+        return
+
+    def initialize(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        self._ctx = _EvaluationContext(self._ctx)
+
+    setattr(initialize, "_prefix_cache_supervised", True)
+    ResilientProcessPool.__init__ = initialize
 
 
 def _configured_paradigm_max_tokens(config: Any) -> int | None:

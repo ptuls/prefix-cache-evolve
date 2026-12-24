@@ -18,7 +18,7 @@ from prefix_cache_evolve.artifacts import write_json as _write_json
 from prefix_cache_evolve.evaluators.baseline_suite import select_baselines as _selected_baselines
 from prefix_cache_evolve.evaluators.baselines import REPORTING_BASELINES
 from prefix_cache_evolve.evaluators.complexity import scoring_fn_complexity
-from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig
+from prefix_cache_evolve.evaluators.configuration import EvaluatorConfig, TraceWorkloadConfig
 from prefix_cache_evolve.evaluators.results import EvaluationResult
 from prefix_cache_evolve.evaluators.verifier import require_single_score_identity
 from prefix_cache_evolve.problems.prefix_kv_cache.experiment_reports import (
@@ -73,12 +73,24 @@ _DEFAULT_CONFIG_FILE = str(DEFAULT_CONFIG_PATH)
 
 
 def _artifact_manifest_splits(config: EvaluatorConfig) -> tuple[str, ...]:
-    """Keep trace artifacts scoped to search while preserving synthetic manifests."""
+    """Scope discovery and trace manifests to the evaluated search panel."""
+    if config.search_score_mode == "robust_savings":
+        return ("train", "validation")
     return (
         ("train", "validation", "probe")
         if config.trace_workloads
         else ("train", "validation", "probe", "hidden")
     )
+
+
+def _trace_target(run_dir: Path, trace: TraceWorkloadConfig) -> Path:
+    return run_dir / "traces" / f"{trace.split}-{trace.family}.jsonl"
+
+
+def _copy_trace(trace: TraceWorkloadConfig, target: Path) -> None:
+    shutil.copyfile(trace.path, target)
+    if file_sha256(target) != trace.sha256:
+        raise ValueError(f"{trace.path}: trace SHA-256 changed before artifact snapshot")
 
 
 def _snapshot_trace_inputs(run_dir: Path, config: EvaluatorConfig, source_config: Path) -> Path:
@@ -96,10 +108,10 @@ def _snapshot_trace_inputs(run_dir: Path, config: EvaluatorConfig, source_config
             # hidden evaluation uses the retained original panel explicitly.
             traces.append(trace)
             continue
-        target = trace_dir / f"{trace.split}-{trace.family}.jsonl"
-        shutil.copyfile(trace.path, target)
-        if file_sha256(target) != trace.sha256:
-            raise ValueError(f"{trace.path}: trace SHA-256 changed before artifact snapshot")
+        target = _trace_target(run_dir, trace)
+        # Discovery archives the pinned probe only after saving the search.
+        if trace.split in _artifact_manifest_splits(config):
+            _copy_trace(trace, target)
         traces.append(trace.model_copy(update={"path": str(target.relative_to(run_dir))}))
     snapshot_config = config.with_updates(trace_workloads=traces)
     document.setdefault("problem", {})["settings"] = snapshot_config.model_dump(mode="json")
@@ -288,15 +300,6 @@ class RunArtifactWriter:
             raise ValueError(
                 "run artifact verifier version does not match the operative report config"
             )
-        workload_metrics = (
-            artifacts.get("workload_metrics") if isinstance(artifacts, dict) else None
-        )
-        tripwire_thresholds = dict(resolved_report_config.surrogate_probe_tripwire_thresholds)
-        tripwire_suite = _surrogate_probe_tripwire_suite(
-            workload_metrics,
-            thresholds=tripwire_thresholds,
-        )
-        agentic_gate = tripwire_suite["channels"]["agentic_branching"]
         config_snapshot_name = None
         if resolved_report_config.trace_workloads:
             snapshot = _snapshot_trace_inputs(
@@ -333,48 +336,16 @@ class RunArtifactWriter:
             "seed_program": seed_label,
             "best_score": getattr(result, "best_score", None),
             "total_evaluations": getattr(result, "total_evaluations", None),
+            "search_progress": metadata.get("search_progress"),
             "total_cost": getattr(result, "total_cost", None),
             "archive_size": getattr(result, "archive_size", None),
             "runtime_seconds": getattr(result, "runtime_seconds", None),
             "report_baselines": list(_selected_baselines(REPORTING_BASELINES, baseline_names)),
             "repository": _repository_state(),
-            "agentic_surrogate_probe_gate": {
-                key: agentic_gate[key]
-                for key in (
-                    "status",
-                    "flagged",
-                    "flag_reason",
-                    "checked_metric_count",
-                    "failed_metric_count",
-                    "failed_metrics",
-                    "missing_metrics",
-                    "max_threshold_ratio",
-                )
-            },
-            "surrogate_probe_tripwires": {
-                key: tripwire_suite[key]
-                for key in (
-                    "status",
-                    "flagged",
-                    "flagged_channels",
-                    "passed_channels",
-                    "max_threshold_ratio",
-                )
-            },
         }
         _write_json(run_dir / "metrics.json", metrics)
         _write_json(run_dir / "artifacts.json", artifacts)
         _write_json(run_dir / "metadata.json", metadata)
-        _write_json(run_dir / "agentic_surrogate_probe_gate.json", agentic_gate)
-        _write_agentic_surrogate_probe_gate_report(
-            run_dir / "agentic_surrogate_probe_gate.md",
-            agentic_gate,
-        )
-        _write_json(run_dir / "surrogate_probe_tripwires.json", tripwire_suite)
-        _write_surrogate_probe_tripwire_report(
-            run_dir / "surrogate_probe_tripwires.md",
-            tripwire_suite,
-        )
         workload_manifest = build_workload_manifest(
             resolved_report_config, splits=_artifact_manifest_splits(resolved_report_config)
         )
@@ -385,6 +356,60 @@ class RunArtifactWriter:
             "evaluation_context_sha256": workload_manifest["evaluation_context_sha256"],
             "verifier_version": workload_manifest["verifier_version"],
         }
+        _write_json(run_dir / "run_summary.json", summary)
+
+        discovery = resolved_report_config.search_score_mode == "robust_savings"
+        verification = None
+        workload_metrics = (
+            artifacts.get("workload_metrics") if isinstance(artifacts, dict) else None
+        )
+        if discovery:
+            verification = self._verify_winner(run_dir, report_config, resolved_report_config)
+            if verification is not None and verification.success:
+                summary["winner_verification"] = "completed"
+                workload_metrics = verification.workload_metrics
+            else:
+                summary["winner_verification"] = "failed"
+                workload_metrics = None
+        tripwire_thresholds = dict(resolved_report_config.surrogate_probe_tripwire_thresholds)
+        tripwire_suite = _surrogate_probe_tripwire_suite(
+            workload_metrics,
+            thresholds=tripwire_thresholds,
+        )
+        agentic_gate = tripwire_suite["channels"]["agentic_branching"]
+        summary["agentic_surrogate_probe_gate"] = {
+            key: agentic_gate[key]
+            for key in (
+                "status",
+                "flagged",
+                "flag_reason",
+                "checked_metric_count",
+                "failed_metric_count",
+                "failed_metrics",
+                "missing_metrics",
+                "max_threshold_ratio",
+            )
+        }
+        summary["surrogate_probe_tripwires"] = {
+            key: tripwire_suite[key]
+            for key in (
+                "status",
+                "flagged",
+                "flagged_channels",
+                "passed_channels",
+                "max_threshold_ratio",
+            )
+        }
+        _write_json(run_dir / "agentic_surrogate_probe_gate.json", agentic_gate)
+        _write_agentic_surrogate_probe_gate_report(
+            run_dir / "agentic_surrogate_probe_gate.md",
+            agentic_gate,
+        )
+        _write_json(run_dir / "surrogate_probe_tripwires.json", tripwire_suite)
+        _write_surrogate_probe_tripwire_report(
+            run_dir / "surrogate_probe_tripwires.md",
+            tripwire_suite,
+        )
         _write_json(run_dir / "run_summary.json", summary)
 
         _persist_paradigm_candidates(run_dir, metadata=metadata)
@@ -406,14 +431,25 @@ class RunArtifactWriter:
             }
             _write_json(run_dir / "run_summary.json", summary)
 
+        if summary.get("winner_verification") == "failed":
+            # A comparison would repeat the failed probe or report invalid scores.
+            (output_root / "latest_run.txt").write_text(str(run_dir), encoding="utf-8")
+            return run_dir
+
         try:
             config = resolved_report_config
             candidate_path = run_dir / "best_program.py"
-            report_results = self.panels.build_comparison(
-                config,
-                candidate_path,
-                lambda: self.evaluate_baselines(config, baseline_names=baseline_names),
-            )
+            if verification is None:
+                report_results = self.panels.build_comparison(
+                    config,
+                    candidate_path,
+                    lambda: self.evaluate_baselines(config, baseline_names=baseline_names),
+                )
+            else:
+                report_results = {
+                    "candidate": verification,
+                    **self.evaluate_baselines(config, baseline_names=baseline_names),
+                }
             write_baseline_comparison_report(
                 run_dir / "baseline_comparison.md",
                 report_results,
@@ -440,6 +476,24 @@ class RunArtifactWriter:
         output_root.mkdir(parents=True, exist_ok=True)
         (output_root / "latest_run.txt").write_text(str(run_dir), encoding="utf-8")
         return run_dir
+
+    def _verify_winner(
+        self, run_dir: Path, original: EvaluatorConfig, snapshot: EvaluatorConfig
+    ) -> EvaluationResult | None:
+        """Audit the frozen winner without losing completed search accounting."""
+        try:
+            for trace in original.trace_workloads:
+                if trace.split == "probe":
+                    _copy_trace(trace, _trace_target(run_dir, trace))
+            result = self.panels.evaluate(snapshot, run_dir / "best_program.py")
+            _write_json(run_dir / "winner_verification.json", self.panels.summarize_result(result))
+            return result
+        except Exception as exc:
+            _write_json(
+                run_dir / "winner_verification_error.json",
+                {"error_type": type(exc).__name__, "error_message": str(exc)},
+            )
+            return None
 
     def persist_generated_mutation(
         self,

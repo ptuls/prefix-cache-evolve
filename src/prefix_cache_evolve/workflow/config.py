@@ -3,7 +3,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import yaml
 from pydantic import (
@@ -57,11 +57,23 @@ class ProblemConfig(_StrictConfigModel):
     settings: dict[str, Any] = Field(default_factory=dict)
 
 
+class StoppingConfig(_StrictConfigModel):
+    """Optional early stopping criteria measured on completed evaluations."""
+
+    patience: PositiveInt = 100
+    min_gain: NonNegativeFloat = 0.001
+    stale_shifts: NonNegativeInt = 5
+    failure_window: PositiveInt = 20
+    max_failure_rate: float = Field(default=0.3, ge=0, le=1)
+
+
 class SearchConfig(_StrictConfigModel):
     """Search notes accepted by the workflow YAML."""
 
     seed: NonNegativeInt = 0
     seed_program: str | None = None
+    mode: Literal["refinement", "discovery"] = "refinement"
+    stopping: StoppingConfig | None = None
     notes: str | None = None
 
 
@@ -214,8 +226,11 @@ class ConfigLoader:
         if evaluator.get("timeout") is not None:
             pipeline["eval_timeout"] = evaluator["timeout"]
         sandbox_settings = (data.get("problem", {}) or {}).get("settings", {}) or {}
-        if sandbox_settings.get("sandbox_image"):
-            # Allow the container deadline plus client shutdown and cleanup.
+        if (
+            sandbox_settings.get("sandbox_image")
+            or sandbox_settings.get("search_score_mode") == "robust_savings"
+        ):
+            # Give the supervised evaluator time to report a timeout and clean up.
             pipeline["eval_timeout"] = (
                 float(evaluator.get("timeout") or sandbox_settings.get("timeout_s", 30)) + 30
             )

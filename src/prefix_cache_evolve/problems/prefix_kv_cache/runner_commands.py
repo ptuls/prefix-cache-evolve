@@ -30,7 +30,7 @@ class RunnerAction(Enum):
 class RunnerOptions:
     """Validated values accepted by the compatibility runner command."""
 
-    iterations: int
+    iterations: int | None
     quick: bool
     workload_preset: str
     capacity_blocks: int | None

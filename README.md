@@ -159,9 +159,131 @@ uv run prefix-cache-evolve --show-config
 uv run prefix-cache-evolve --iterations 100
 ```
 
+Without `--iterations`, evolution uses the preset's `max_iterations` (300 in
+the default preset, 25 if omitted). This also applies to `--quick`.
 Evolution uses external model services and may incur cost. Read the
 [reproducibility and model-provider guide](docs/reproducibility.md) before a
 paid run.
+
+### Discover a new policy architecture
+
+The opt-in [paradigm preset](configs/prefix_kv_cache_paradigm.yaml) starts
+with minimal LRU. It asks for four independent designs without showing earlier
+seed code. A shift can run with one occupied archive cell and asks the model to
+replace both the state representation and the decision rule. The configured
+interval is four evaluations. Levi checks periodically, so a shift can be skipped.
+
+```bash
+# Inspect locally. Remove --show-config to contact the configured models.
+uv run --extra evolution prefix-cache-evolve \
+  --config configs/prefix_kv_cache_paradigm.yaml \
+  --artifact-output artifacts/paradigm --show-config
+```
+
+The preset requests a $10 budget and two hours. Check provider pricing and
+account limits first. Concurrent work can finish after a budget is reached.
+`--quick` reduces the workload and still uses remote models.
+
+Search gives equal weight to mean recomputation savings versus LRU and the
+mean of the worst 20% of scenarios. Both train and validation are visible.
+After selection, the saved winner gets a separate `winner_verification.json`
+with the structure probe. The usual promotion checks still apply.
+
+To tune a policy locally, expose a top-level float such as `TUNE_RETENTION`.
+This example uses the handwritten two-history policy. Substitute a discovered
+program and its parameter to refine a search result.
+
+```bash
+uv run prefix-cache-tools experiments refine \
+  --config configs/prefix_kv_cache_paradigm.yaml \
+  --program src/prefix_cache_evolve/problems/prefix_kv_cache/seeds/shadow_experts.py \
+  --parameter TUNE_RETENTION --value 0 --value 0.25 --value 0.5 \
+  --value 0.75 --value 0.97 --value 1 --output-dir artifacts/refined
+```
+
+The command scores the original first and keeps it on ties. It writes
+`best_program.py` and `refinement.json` to a new directory. See the
+[offline experiment](docs/results/paradigm_20261221.json) for measured results.
+
+### Run independent searches
+
+Prepare three long discovery runs locally and inspect one before launch.
+
+```bash
+uv run prefix-cache-tools experiments discovery-campaign --output-dir artifacts/plan
+uv run prefix-cache-evolve --config artifacts/plan/seed-20261221/evolution.yaml --show-config
+```
+
+Each run starts with minimal LRU, requests eight independent designs and two
+variants per seed, and schedules a shift with four variants every 20 attempts.
+Only the search seed changes between runs. The default budgets are **300
+attempts, 12 hours and $10 per run**. Levi stops when a budget binds.
+In-flight work can overshoot, and verification takes additional time.
+The dollar budget is provisional. Measure provider costs on a pilot before
+scaling up.
+
+To launch paid searches, run the preparation command with
+`uv run --extra evolution`, a fresh output directory and `--execute`.
+Repeat `--search-seed` to supply custom seeds. Override budgets with
+`--iterations`, `--seconds-per-run` and `--dollars-per-run`.
+The runner saves each search separately and updates `campaign.json` after
+each run. It ranks winners by visible fitness after checking panel and
+verifier identities. Probe outcomes remain separate from ranking.
+
+The generated configs opt into `search.stopping`. Ordinary presets keep
+their original budgets. The default rules are
+
+- Stop the campaign if more than 30% of the last 20 completed attempts failed.
+  Inspect the run before starting further searches.
+- End a search after 100 scored evaluations without a fitness gain of 0.001
+  or an archive acceptance, provided five consecutive scored shifts also
+  failed to enter the archive. A pending shift gets to finish within the
+  hard budgets. Archive acceptance is a proxy for useful novelty.
+  Set `stale_shifts: 0` to use the plateau rule without a shift requirement.
+
+`run_summary.json` records scored and failed attempts, scored shifts and
+the early stop reason under `search_progress`. Counts follow Levi's recorded
+evaluation outcomes. Model calls that never produce an evaluation can
+consume time and money without appearing in those counts.
+
+### Split a search into eras
+
+Use `--eras 3` to divide each 300-attempt search into three 100-attempt
+phases. The time and dollar budgets are split too. The default remains one
+continuous search. For a single independent search, pass one `--search-seed`.
+
+```bash
+# Prepare a plan offline.
+uv run prefix-cache-tools experiments discovery-campaign \
+  --output-dir artifacts/era-plan --eras 3 --search-seed 101
+
+# These commands use paid models. Run one era and pause, then finish later.
+uv run --extra evolution prefix-cache-tools experiments discovery-campaign \
+  --output-dir artifacts/era-plan --resume --execute --pause-after 1
+uv run --extra evolution prefix-cache-tools experiments discovery-campaign \
+  --output-dir artifacts/era-plan --resume --execute
+```
+
+The first era explores independent designs from LRU. Each middle era
+challenges the leader with fresh designs and paradigm shifts. The final
+era concentrates mutations on the leader with independent initialization
+and shifts disabled. Two eras skip the middle phase. Each era starts with
+a fresh archive, search seed and stopping counters. Workloads stay fixed.
+The best visible score so far determines the next seed program within
+each search. Ties keep the earlier program.
+
+`campaign.json` tracks the parent era, winner path, score, attempts, cost
+and duration. Each era has its own resolved YAML, winner and run artifacts.
+Unused budget expires at each boundary. A later phase is capped by the
+remaining overall budget if earlier work overran. In-flight work may still
+overshoot the final limit.
+
+`--pause-after` counts new eras across the entire campaign. Resume checks
+the saved configurations and winner files and skips completed eras.
+Resume works at clean boundaries only. A crash or failure mid-era requires
+review of the partial run and its costs before starting another plan.
+
+### Conversation replay
 
 For conversation-derived
 [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) replay:

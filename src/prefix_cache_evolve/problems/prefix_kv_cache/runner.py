@@ -274,7 +274,14 @@ def demo_run_evolution(
             baseline_names=baseline_names,
         )
         print(f"saved_run_artifacts={artifact_dir}")
-        print(f"baseline_comparison={artifact_dir / 'baseline_comparison.md'}")
+        for name in (
+            "baseline_comparison.md",
+            "winner_verification_error.json",
+            "baseline_comparison_error.json",
+        ):
+            report = artifact_dir / name
+            if report.is_file():
+                print(f"{report.stem}={report}")
     return result
 
 
